@@ -1,0 +1,46 @@
+// 1. 为所有子项目（不包括根项目本身）配置通用设置
+subprojects { subproject ->
+
+    // 应用Java插件（假设你的模块都是Java项目）
+    apply plugin: 'java-library'
+    // 应用Maven发布插件，以便将库发布到仓库
+    apply plugin: 'maven-publish'
+
+    // 统一设置组和版本号
+    group = 'com.sky'
+    version = '1.0.0-SNAPSHOT'
+
+    // 设置Java版本
+    java {
+        sourceCompatibility = JavaVersion.VERSION_24
+        targetCompatibility = JavaVersion.VERSION_24
+    }
+
+    // 所有子项目都使用Maven中央仓库
+    repositories {
+        mavenCentral()
+        mavenLocal() // 添加本地仓库支持
+        maven { url 'https://maven.aliyun.com/repository/public' }
+    }
+
+    // 所有子项目的通用依赖
+    dependencies {
+        // 统一测试框架版本
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.9.2'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    // 统一测试任务配置
+    test {
+        useJUnitPlatform()
+    }
+
+    // 配置发布到Maven本地仓库
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                from components.java
+            }
+        }
+    }
+}
