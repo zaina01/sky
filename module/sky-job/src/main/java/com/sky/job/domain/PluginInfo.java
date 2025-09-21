@@ -6,7 +6,7 @@ public class PluginInfo {
     private String description;
     private String author;
     private String taskClass;
-
+    private String cron;
     public String getName() {
         return name;
     }
@@ -47,6 +47,14 @@ public class PluginInfo {
         this.taskClass = taskClass;
     }
 
+    public String getCron() {
+        return cron;
+    }
+
+    public void setCron(String cron) {
+        this.cron = cron;
+    }
+
     @Override
     public String toString() {
         return "PluginInfo{" +
@@ -55,6 +63,7 @@ public class PluginInfo {
                 ", description='" + description + '\'' +
                 ", author='" + author + '\'' +
                 ", taskClass='" + taskClass + '\'' +
+                ", cron='" + cron + '\'' +
                 '}';
     }
 }

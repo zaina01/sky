@@ -10,16 +10,19 @@ spring:
       maximum-pool-size: 20
       minimum-idle: 5
     type: com.alibaba.druid.pool.DruidDataSource
-#mybatis-plus:
-#  configuration:
-#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-#  mapper-locations: classpath*:/mapper/**/*.xml
-#  type-aliases-package: com.sky.job.domain
-#  checkConfigLocation: true
-#  global-config:
-#    db-config:
-#      id-type: auto
-
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 20MB
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.sky.job.domain
+  checkConfigLocation: true
+  global-config:
+    db-config:
+      id-type: auto
 #logging:
 #  level:
 #    org.springframework: DEBUG

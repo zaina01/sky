@@ -53,6 +53,7 @@ public class PluginJarLauncher extends JarLauncher {
         Object taskServiceImpl = getBean.invoke(run, "taskServiceImpl");
         this.classLoader=classLoader;
         this.taskService= (TaskService) taskServiceImpl;
+
     }
     @Override
     protected ClassLoader createClassLoader(Collection<URL> urls) throws Exception {

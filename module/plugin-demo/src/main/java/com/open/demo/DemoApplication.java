@@ -22,8 +22,8 @@ public class DemoApplication {
         System.out.println("uri=====>"+uri);
         TaskServiceImpl bean = run.getBean(TaskServiceImpl.class);
         System.out.println("bean===>"+bean);
-        List<Cat> accounts = bean.getAccounts();
-        System.out.println("accounts=====>"+accounts);
+//        List<Cat> accounts = bean.getAccounts();
+//        System.out.println("accounts=====>"+accounts);
 
         ClassPathResource classPathResource = new ClassPathResource("BOOT-INF/classpath.idx");
         if (classPathResource.exists()) {

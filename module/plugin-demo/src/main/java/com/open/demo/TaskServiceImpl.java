@@ -14,11 +14,15 @@ public class TaskServiceImpl implements TaskService<Cat,Integer> {
     }
     @Override
     public void run(LogMessage logMessage) {
-
+        System.out.println(logMessage.toString());
+        logMessage.print("aaaaa");
+        System.out.println("toString===>");
+        logMessage.print("11111");
     }
 
     @Override
-    public List<Cat> getAccounts() {
+    public List<Cat> getAccounts(LogMessage logMessage) {
+        System.out.println(logMessage.toString());
         return service.getList();
     }
 

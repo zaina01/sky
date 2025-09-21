@@ -1,0 +1,32 @@
+package com.sky.job.config;
+
+import com.sky.job.domain.Job;
+import com.sky.job.service.JobService;
+import com.sky.job.utils.QuartzUtils;
+import org.quartz.Scheduler;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.stereotype.Component;
+
+import java.nio.file.Paths;
+import java.util.List;
+
+@Component
+public class CustomRunner  implements ApplicationRunner {
+    private final Scheduler scheduler;
+    private final JobService jobService;
+    CustomRunner(Scheduler scheduler, JobService jobService) {
+        this.scheduler = scheduler;
+        this.jobService = jobService;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) throws Exception {
+        scheduler.clear();
+        List<Job> jobs = jobService.selectJobList();
+        for (Job job : jobs) {
+            QuartzUtils.createQuartzJob(scheduler,job);
+            jobService.loadPluginJar(job, Paths.get(job.getFilePath()));
+        }
+    }
+}

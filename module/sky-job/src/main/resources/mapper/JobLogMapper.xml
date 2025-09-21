@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.job.mapper.JobLogMapper">
+
+    <!-- 基础ResultMap -->
+    <resultMap id="BaseResultMap" type="com.sky.job.domain.JobLog">
+        <id column="job_log_id" property="jobLogId"/>
+        <result column="job_id" property="jobId"/>
+        <result column="job_name" property="jobName"/>
+        <result column="status" property="status"/>
+        <result column="job_message" property="jobMessage"/>
+        <result column="create_time"   property="createTime"/>
+        <result column="start_time"    property="startTime"/>
+        <result column="stop_time"    property="stopTime"/>
+    </resultMap>
+
+    <sql id="selectJobLogVo">
+        select job_log_id,job_id,job_name,status,job_message,create_time,start_time,stop_time
+        from job_log
+    </sql>
+
+
+
+    <select id="selectJobLogList" parameterType="com.sky.job.domain.JobLog" resultMap="BaseResultMap">
+            <include refid="selectJobLogVo"/>
+            <where>
+                <if test="job_name != null and job_name != '' ">
+                    and job_name like concat('%',#{jobName},'%')
+                </if>
+                <if test="status != null and status != ''">
+                    and status = #{status}
+                </if>
+            </where>
+    </select>
+    <select id="selectJobLogByJobId" parameterType="Long" resultMap="BaseResultMap">
+        <include refid="selectJobLogVo"/>
+        where job_id = #{jobId}
+    </select>
+
+    <select id="selectJobLogById" parameterType="Long" resultMap="BaseResultMap">
+        <include refid="selectJobLogVo"/>
+        where job_log_id = #{jobLogId}
+    </select>
+
+    <insert id="insertJobLog" parameterType="com.sky.job.domain.JobLog" useGeneratedKeys="true" keyProperty="jobLogId">
+        insert into job_log(
+        <if test="jobLogId != null and jobLogId != 0">job_log_id,</if>
+        <if test="jobId != null and jobId != 0">job_id,</if>
+        <if test="jobName != null and jobName != ''">job_name,</if>
+        <if test="status != null and status != ''">status,</if>
+        <if test="jobMessage != null and jobMessage != ''">job_message,</if>
+        <if test="startTime != null">start_time,</if>
+        <if test="stopTime != null">stop_time,</if>
+        create_time
+        )values(
+        <if test="jobLogId != null and jobLogId != 0">#{jobLogId},</if>
+        <if test="jobId != null and jobId != 0">#{jobId},</if>
+        <if test="jobName != null and jobName != ''">#{jobName},</if>
+        <if test="status != null and status != ''">#{status},</if>
+        <if test="jobMessage != null and jobMessage != ''">#{jobMessage},</if>
+        <if test="startTime != null ">#{startTime},</if>
+        <if test="stopTime != null ">#{stopTime},</if>
+        sysdate()
+        )
+    </insert>
+    <update id="updateJobLog" parameterType="com.sky.job.domain.JobLog">
+        update job_log
+        <set>
+            <if test="jobMessage != null and jobMessage != ''">job_message = #{jobMessage},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="stopTime != null">stop_time = #{stopTime},</if>
+        </set>
+        where job_log_id = #{jobLogId}
+    </update>
+    <delete id="deleteJobLogById" parameterType="Long">
+        delete from job_log where job_log_id = #{jobLogId}
+    </delete>
+</mapper>

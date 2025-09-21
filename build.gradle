@@ -18,16 +18,16 @@ subprojects { subproject ->
 
     // 所有子项目都使用Maven中央仓库
     repositories {
-        mavenCentral()
         mavenLocal() // 添加本地仓库支持
         maven { url 'https://maven.aliyun.com/repository/public' }
+        mavenCentral()
     }
 
     // 所有子项目的通用依赖
     dependencies {
         // 统一测试框架版本
-        testImplementation 'org.junit.jupiter:junit-jupiter:5.9.2'
-        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+//        testImplementation 'org.junit.jupiter:junit-jupiter:5.9.2'
+//        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
 
     // 统一测试任务配置

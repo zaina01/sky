@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.job.mapper.JobMapper">
+
+    <!-- 基础ResultMap -->
+    <resultMap id="BaseResultMap" type="com.sky.job.domain.Job">
+        <id column="job_id" property="jobId"/>
+        <result column="job_name" property="jobName"/>
+        <result column="cron_expression" property="cronExpression"/>
+        <result column="job_status" property="jobStatus"/>
+        <result column="misfire_policy" property="misfirePolicy"/>
+        <result column="concurrent" property="concurrent"/>
+        <result column="invoke_target" property="invokeTarget"/>
+        <result property="createTime"     column="create_time"     />
+        <result property="updateTime"     column="update_time"     />
+        <result property="remark"         column="remark"          />
+        <result property="filePath"         column="file_path"          />
+    </resultMap>
+
+    <sql id="selectJobVo">
+        select job_id,job_name,cron_expression,job_status,misfire_policy,concurrent,invoke_target,create_time,update_time,remark,file_path
+        from job
+    </sql>
+    
+    <select id="selectJobList" parameterType="com.sky.job.domain.Job" resultMap="BaseResultMap">
+            <include refid="selectJobVo"/>
+            <where>
+                <if test="jobName != null and jobName != '' ">
+                    and job_name like concat('%',#{JobName},'%')
+                </if>
+                <if test="jobStatus != null and jobStatus != ''">
+                    and job_status = #{jobStatus}
+                </if>
+            </where>
+    </select>
+    <select id="selectJobById" parameterType="Long" resultMap="BaseResultMap">
+        <include refid="selectJobVo"/>
+        where job_id = #{jobId}
+    </select>
+    <insert id="insertJob" parameterType="com.sky.job.domain.Job" useGeneratedKeys="true" keyProperty="jobId">
+        insert into job(
+        <if test="jobId != null and jobId != 0">job_id,</if>
+        <if test="jobName != null and jobName != ''">job_name,</if>
+        <if test="cronExpression != null and cronExpression != ''">cron_expression,</if>
+        <if test="jobStatus != null and jobStatus != ''">job_status,</if>
+        <if test="misfirePolicy != null and misfirePolicy != ''">misfire_policy,</if>
+        <if test="concurrent != null and concurrent != ''">concurrent,</if>
+        <if test="invokeTarget != null and invokeTarget != ''">invoke_target,</if>
+        <if test="remark != null and remark != ''">remark,</if>
+        <if test="filePath != null and filePath != ''">file_path,</if>
+        create_time
+        )values(
+        <if test="jobId != null and jobId != 0">#{jobId},</if>
+        <if test="jobName != null and jobName != ''">#{jobName},</if>
+        <if test="cronExpression != null and cronExpression != ''">#{cronExpression},</if>
+        <if test="jobStatus != null and jobStatus != ''">#{jobStatus},</if>
+        <if test="misfirePolicy != null and misfirePolicy != ''">#{misfirePolicy},</if>
+        <if test="concurrent != null and concurrent != ''">#{concurrent},</if>
+        <if test="invokeTarget != null and invokeTarget != ''">#{invokeTarget},</if>
+        <if test="remark != null and remark != ''">#{remark},</if>
+        <if test="filePath != null and filePath != ''">#{filePath},</if>
+        sysdate()
+        )
+    </insert>
+    <update id="updateJob" parameterType="com.sky.job.domain.Job">
+        update job
+        <set>
+            <if test="jobName != null and jobName != ''">job_name = #{jobName},</if>
+            <if test="cronExpression != null and cronExpression != ''">cron_expression = #{cronExpression},</if>
+            <if test="jobStatus != null and jobStatus != ''">job_status = #{jobStatus},</if>
+            <if test="misfirePolicy != null and misfirePolicy != ''">misfire_policy = #{misfirePolicy},</if>
+            <if test="concurrent != null and concurrent != ''">concurrent = #{concurrent},</if>
+            <if test="invokeTarget !=null and invokeTarget != ''">invoke_target = #{invokeTarget},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where job_id = #{jobId}
+    </update>
+    <delete id="deleteJobById" parameterType="Long">
+        delete from job where job_id = #{jobId}
+    </delete>
+
+    <select id="selectJobByInvokeTarget" parameterType="string" resultMap="BaseResultMap">
+        <include refid="selectJobVo"/>
+        where invoke_target = #{invokeTarget}
+    </select>
+</mapper>

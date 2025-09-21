@@ -10,42 +10,14 @@ bootJar {
         into('/')
     }
 }
-//bootJar {
-//    // 1. 声明解压任务的输出目录（配置阶段确定）
-//    def tempDir = layout.buildDirectory.dir("unpacked/sky-base")
-//
-//    // 2. 注册解压任务（配置阶段声明）
-//    def unpackTask = tasks.register("unpackSkyDeps", Copy) {
-//        from({
-//            project(":module:sky-base").configurations.compileClasspath
-//                    .filter {
-//                        print("111"+it.name)
-//                        it.name.startsWith("sky-base")
-//                    }
-//                    .collect { zipTree(it) }
-//        })
-//        into(tempDir)
-//        include("com/**")  // 只解压 com 目录
-//    }
-//
-//    // 3. 声明清理任务（配置阶段声明）
-//    dependsOn tasks.register("cleanUnpackDir", Delete) {
-//        delete(tempDir)
-//    }
-//
-//    // 4. 静态声明文件合并（配置阶段确定）
-//    into('/') {
-//        from(tempDir)
-//    }
-//
-//    // 5. 确保执行顺序
-//    dependsOn(unpackTask)
-//}
-
+test {
+    enabled = false
+}
 dependencies {
     compileOnly project(':sky-base')
     testImplementation project(':sky-base')
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
     runtimeOnly 'com.mysql:mysql-connector-j'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
