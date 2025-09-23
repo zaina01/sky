@@ -3,12 +3,11 @@ package com.sky.job.service.impl;
 import com.sky.base.service.LogMessage;
 import com.sky.job.domain.JobLog;
 import com.sky.job.service.JobLogService;
-import org.springframework.util.StringUtils;
 
 public class LogMessageImpl implements LogMessage {
     private final StringBuilder sb = new StringBuilder();
-    private JobLog jobLog;
-    private JobLogService jobLogService;
+    private final JobLog jobLog;
+    private final JobLogService jobLogService;
 
     public LogMessageImpl(JobLogService jobLogService, JobLog jobLog) {
         this.jobLog = jobLog;

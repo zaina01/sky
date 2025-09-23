@@ -6,7 +6,6 @@ import com.sky.job.service.JobLogService;
 import com.sky.job.service.impl.LogMessageImpl;
 import org.quartz.Job;
 import org.quartz.JobExecutionContext;
-import org.quartz.JobExecutionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -54,5 +53,5 @@ public abstract class AbstractQuartzJob implements Job {
             after(job,e,jobLog,logMessage);
         }
     }
-    protected abstract void startExecution(JobExecutionContext context, com.sky.job.domain.Job job,LogMessage logMessage) throws JobExecutionException;
+    protected abstract void startExecution(JobExecutionContext context, com.sky.job.domain.Job job,LogMessage logMessage);
 }

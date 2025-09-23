@@ -1,8 +1,8 @@
 package com.sky.loader.plugin;
 
 public class ResultLoader {
-    private boolean exist;
-    private String message;
+    private final boolean exist;
+    private final String message;
 
     public ResultLoader(boolean exist, String message) {
         this.exist = exist;
@@ -14,17 +14,12 @@ public class ResultLoader {
         return exist;
     }
 
-    public void setExist(boolean exist) {
-        this.exist = exist;
-    }
+
 
     public String getMessage() {
         return message;
     }
 
-    public void setMessage(String message) {
-        this.message = message;
-    }
 
     @Override
     public String toString() {

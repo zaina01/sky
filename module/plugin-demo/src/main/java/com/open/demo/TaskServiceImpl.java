@@ -3,14 +3,12 @@ package com.open.demo;
 
 import com.sky.base.service.LogMessage;
 import com.sky.base.service.TaskService;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 @Service
 public class TaskServiceImpl implements TaskService<Cat,Integer> {
-    private ServiceImpl service;
+    private final ServiceImpl service;
     public TaskServiceImpl(ServiceImpl service){
         this.service=service;
     }

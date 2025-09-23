@@ -69,6 +69,7 @@ public class GlobalExceptionHandler {
     {
         String requestURI = request.getRequestURI();
         log.error("请求参数类型不匹配'{}',发生系统异常.", requestURI, e);
+        assert e.getRequiredType() != null;
         return R.error(String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), e.getRequiredType().getName(), e.getValue()));
     }
     /**
@@ -89,7 +90,7 @@ public class GlobalExceptionHandler {
     public R handleBindException(BindException e)
     {
         log.error(e.getMessage(), e);
-        String message = e.getAllErrors().get(0).getDefaultMessage();
+        String message = e.getAllErrors().getFirst().getDefaultMessage();
         return R.error(message);
     }
     /**

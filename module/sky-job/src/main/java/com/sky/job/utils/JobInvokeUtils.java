@@ -6,9 +6,6 @@ import com.sky.job.domain.Job;
 import com.sky.loader.manager.PluginManager;
 import com.sky.loader.plugin.PluginContainer;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.List;
 import java.util.Map;
 
 public class JobInvokeUtils {

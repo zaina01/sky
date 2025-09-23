@@ -12,64 +12,64 @@ import java.util.List;
 public interface JobService extends IService<Job> {
     /**
      * 查询所有任务
-     * @return
+     * @return 任务集合
      */
-    public List<Job> selectJobList();
+    List<Job> selectJobList();
 
     /**
      * 根据id查询任务
-     * @param id
-     * @return
+     * @param id 任务id
+     * @return 任务
      */
-    public Job selectJobById(Long id);
+    Job selectJobById(Long id);
 
     /**
      * 新增任务
-     * @param job
-     * @return
+     * @param job 任务
+     * @return 影响行数
      */
-    public int insertJob(Job job) throws SchedulerException;
+    int insertJob(Job job) throws SchedulerException;
 
     /**
      * 修改任务
-     * @param job
-     * @return
+     * @param job 任务
+     * @return 影响行数
      */
-    public int updateJob(Job job) throws SchedulerException;
+    int updateJob(Job job) throws SchedulerException;
 
     /**
      * 删除任务
-     * @param id
-     * @return
+     * @param id 任务id
+     * @return 操作是否成功
      */
-    public boolean deleteJobById(Long id) throws Exception;
-    public Job selectJobByInvokeTarget(String invokeTarget);
+    boolean deleteJobById(Long id) throws Exception;
+    Job selectJobByInvokeTarget(String invokeTarget);
 
     /**
      * 暂停热任务
-     * @param id
-     * @return
+     * @param id 任务id
+     * @return 影响行数
      */
-    public int pauseJob(Long id) throws SchedulerException;
+    int pauseJob(Long id) throws SchedulerException;
 
     /**
      * 恢复任务
-     * @param id
-     * @return
+     * @param id 任务id
+     * @return 影响行数
      */
-    public int resumeJob(Long id) throws SchedulerException;
+    int resumeJob(Long id) throws SchedulerException;
 
 
     /**
      * 更新插件jar包
-     * @param file
+     * @param file 文件
      */
     void updatePluginJar(MultipartFile file,Path path) throws Exception;
 
     boolean installPluginJar(MultipartFile file,Path path) throws IOException;
     Path resolve(MultipartFile file) throws IOException;
 
-    public void loadPluginJar(Job job,Path path) throws Exception;
+    void loadPluginJar(Job job, Path path) throws Exception;
 
-    public void unloadPluginJar(Job job,Path path) throws Exception;
+    void unloadPluginJar(Job job, Path path) throws Exception;
 }

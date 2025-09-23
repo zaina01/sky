@@ -1,24 +1,15 @@
 package com.sky.job.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sky.job.domain.Job;
-import com.sky.job.domain.PluginInfo;
 import com.sky.job.domain.R;
 import com.sky.job.service.JobService;
-import com.sky.job.utils.JarFileSystemReader;
 import org.quartz.SchedulerException;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 
 @RestController
 @RequestMapping("/job")
@@ -33,7 +24,7 @@ public class JobController {
         this.jobService = jobService;
     }
     @PostMapping("/install")
-    public R addJob(@RequestParam("file") MultipartFile file) throws SchedulerException {
+    public R addJob(@RequestParam("file") MultipartFile file)  {
         if (file.isEmpty()){
             return R.error("请选择文件上传");
         }

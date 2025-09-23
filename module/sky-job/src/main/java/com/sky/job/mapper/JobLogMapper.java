@@ -8,9 +8,9 @@ import java.util.List;
 
 @Mapper
 public interface JobLogMapper extends BaseMapper<JobLog> {
-    public List<JobLog> selectJobLogList();
-    public JobLog selectJobLogById(Long id);
-    public int insertJobLog(JobLog JobLog);
-    public int updateJobLog(JobLog JobLog);
-    public int deleteJobLogById(Long id);
+    List<JobLog> selectJobLogList();
+    JobLog selectJobLogById(Long id);
+    int insertJobLog(JobLog JobLog);
+    int updateJobLog(JobLog JobLog);
+    int deleteJobLogById(Long id);
 }

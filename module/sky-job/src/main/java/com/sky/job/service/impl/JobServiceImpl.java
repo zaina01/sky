@@ -2,7 +2,6 @@ package com.sky.job.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sky.base.service.TaskService;
 import com.sky.job.domain.Job;
 import com.sky.job.domain.PluginInfo;
 import com.sky.job.exception.ServiceException;
@@ -10,7 +9,6 @@ import com.sky.job.mapper.JobMapper;
 import com.sky.job.service.JobService;
 import com.sky.job.utils.CronUtils;
 import com.sky.job.utils.JarFileSystemReader;
-import com.sky.job.utils.PluginUtils;
 import com.sky.job.utils.QuartzUtils;
 import com.sky.loader.manager.PluginManager;
 import org.quartz.Scheduler;
@@ -33,7 +31,7 @@ import java.util.Objects;
 public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobService {
     private final JobMapper jobMapper;
     private final Scheduler scheduler;
-    private PluginManager pluginManager;
+    private final PluginManager pluginManager;
     private static final String PLUGIN_INFO_PATH="BOOT-INF/classes/plugin-info.json";
     private static final String UPLOAD_DIR="D:\\Files\\plugins";
 
@@ -158,7 +156,7 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
             QuartzUtils.createQuartzJob(scheduler,job);
             return i>0;
         }catch (Exception e){
-            e.printStackTrace();
+            log.error(e.getMessage(),e);
             Files.deleteIfExists(path);
             throw new RuntimeException(e.getMessage());
         }

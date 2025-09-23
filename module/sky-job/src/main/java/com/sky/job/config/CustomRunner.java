@@ -1,6 +1,5 @@
 package com.sky.job.config;
 
-import com.sky.job.JobApplication;
 import com.sky.job.domain.Job;
 import com.sky.job.service.JobService;
 import com.sky.job.utils.QuartzUtils;

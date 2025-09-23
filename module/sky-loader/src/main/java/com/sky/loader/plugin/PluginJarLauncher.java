@@ -46,7 +46,7 @@ public class PluginJarLauncher extends JarLauncher {
     }
 
     @Override
-    protected ClassLoader createClassLoader(Collection<URL> urls) throws Exception {
+    protected ClassLoader createClassLoader(Collection<URL> urls)  {
         return createClassLoader(urls.toArray(new URL[0]));
     }
 
