@@ -1,15 +1,18 @@
 package com.sky.job;
 
 
+import com.sky.job.utils.SpringContextHolder;
+import com.sky.loader.manager.PluginManager;
+import com.sky.loader.plugin.PluginContainer;
+import com.sky.loader.plugin.PluginLibLoader;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootApplication
+import java.io.File;
+
+@SpringBootApplication(scanBasePackages = "com.sky")
 public class JobApplication {
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
         SpringApplication.run(JobApplication.class,args);
-//        File file= new File("D:\\Files\\java\\plugins\\demo-0.0.1-SNAPSHOT.jar");
-//        TaskService taskService = PluginJarLauncher.load(file, args).getTaskService();
-//        System.out.println(taskService.getAccounts());
     }
 }

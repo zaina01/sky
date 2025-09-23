@@ -1,6 +1,6 @@
 {
   "name": "my-awesome-plugin",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "description": "这是一个示例插件",
   "author": "开发者名称",
   "taskClass": "com.open.demo.TaskServiceImpl",

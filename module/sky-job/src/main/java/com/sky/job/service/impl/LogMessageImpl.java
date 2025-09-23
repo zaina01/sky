@@ -17,20 +17,14 @@ public class LogMessageImpl implements LogMessage {
 
     @Override
     public void print(String message, boolean isRefresh) {
+        sb.append(message);
         if (!isRefresh && sb.length() < 300) return;
-        String jobMessage = jobLog.getJobMessage();
-        if (StringUtils.hasText(jobMessage)) {
-            jobLog.setJobMessage(jobLog.getJobMessage() + message);
-        } else {
-            jobLog.setJobMessage(message);
-
-        }
+        jobLog.setJobMessage(sb.toString());
         if (jobLog.getJobLogId()==null){
             jobLogService.insertJobLog(jobLog);
         }else{
             jobLogService.updateJobLog(jobLog);
         }
-
     }
     @Override
     public void print(String message) {

@@ -66,12 +66,12 @@
     <update id="updateJob" parameterType="com.sky.job.domain.Job">
         update job
         <set>
-            <if test="jobName != null and jobName != ''">job_name = #{jobName},</if>
+<!--            <if test="jobName != null and jobName != ''">job_name = #{jobName},</if>-->
             <if test="cronExpression != null and cronExpression != ''">cron_expression = #{cronExpression},</if>
             <if test="jobStatus != null and jobStatus != ''">job_status = #{jobStatus},</if>
             <if test="misfirePolicy != null and misfirePolicy != ''">misfire_policy = #{misfirePolicy},</if>
             <if test="concurrent != null and concurrent != ''">concurrent = #{concurrent},</if>
-            <if test="invokeTarget !=null and invokeTarget != ''">invoke_target = #{invokeTarget},</if>
+<!--            <if test="invokeTarget !=null and invokeTarget != ''">invoke_target = #{invokeTarget},</if>-->
             <if test="remark != null and remark != ''">remark = #{remark},</if>
             update_time = sysdate()
         </set>

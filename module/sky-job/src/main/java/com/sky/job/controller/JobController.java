@@ -45,7 +45,7 @@ public class JobController {
                 if (!jobService.installPluginJar(file,path)) return R.error();
             }
             return R.ok();
-        }catch (IOException e){
+        }catch (Exception e){
             e.printStackTrace();
             return R.error("文件上传失败:"+e.getMessage());
         }
@@ -57,7 +57,7 @@ public class JobController {
         return R.error();
     }
     @DeleteMapping("/{id}")
-    public  R deleteJob(@PathVariable Long id) throws SchedulerException, IOException {
+    public  R deleteJob(@PathVariable Long id) throws Exception {
         boolean i = jobService.deleteJobById(id);
         if (i)return R.ok();
         return R.error();

@@ -42,7 +42,7 @@ public interface JobService extends IService<Job> {
      * @param id
      * @return
      */
-    public boolean deleteJobById(Long id) throws IOException, SchedulerException;
+    public boolean deleteJobById(Long id) throws Exception;
     public Job selectJobByInvokeTarget(String invokeTarget);
 
     /**
@@ -64,12 +64,12 @@ public interface JobService extends IService<Job> {
      * 更新插件jar包
      * @param file
      */
-    void updatePluginJar(MultipartFile file,Path path) throws IOException;
+    void updatePluginJar(MultipartFile file,Path path) throws Exception;
 
     boolean installPluginJar(MultipartFile file,Path path) throws IOException;
     Path resolve(MultipartFile file) throws IOException;
 
     public void loadPluginJar(Job job,Path path) throws Exception;
 
-
+    public void unloadPluginJar(Job job,Path path) throws Exception;
 }
