@@ -13,4 +13,6 @@ public interface JobLogMapper extends BaseMapper<JobLog> {
     int insertJobLog(JobLog JobLog);
     int updateJobLog(JobLog JobLog);
     int deleteJobLogById(Long id);
+
+    List<JobLog> selectJobLogByJobId(Long jobId);
 }

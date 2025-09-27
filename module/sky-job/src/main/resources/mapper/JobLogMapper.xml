@@ -35,7 +35,7 @@
     </select>
     <select id="selectJobLogByJobId" parameterType="Long" resultMap="BaseResultMap">
         <include refid="selectJobLogVo"/>
-        where job_id = #{jobId}
+        where job_id = #{jobId}  ORDER BY create_time desc
     </select>
 
     <select id="selectJobLogById" parameterType="Long" resultMap="BaseResultMap">

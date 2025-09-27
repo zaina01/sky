@@ -38,4 +38,9 @@ public class JobLogServiceImpl extends ServiceImpl<JobLogMapper, JobLog> impleme
     public int deleteJobLogById(Long id) {
         return JobLogMapper.deleteJobLogById(id);
     }
+
+    @Override
+    public List<JobLog> selectJobLogByJobId(Long jobId) {
+        return JobLogMapper.selectJobLogByJobId(jobId);
+    }
 }
