@@ -4,6 +4,7 @@ package com.sky.job.manager;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.sky.base.service.JsonConverter;
+import com.sky.base.service.PluginContext;
 import com.sky.base.service.PluginDataInteraction;
 import com.sky.base.service.TaskService;
 import com.sky.job.domain.Job;
@@ -18,6 +19,7 @@ import org.springframework.context.ApplicationContextAware;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.net.URL;
@@ -46,7 +48,7 @@ public class PluginManager implements ApplicationContextAware {
     }
 
     // 加载插件
-    public synchronized void loadPlugin(Job job, URL jarUrl) throws Exception {
+    public synchronized void loadPlugin(Job job, URL jarUrl){
         String pluginMain=job.getInvokeTarget();
         if (plugins.containsKey(pluginMain)) {
             throw new IllegalStateException("Plugin already loaded: " + pluginMain);
@@ -59,19 +61,29 @@ public class PluginManager implements ApplicationContextAware {
 //        File jarFile = new File(jarPath);
 
         ClassLoader pluginClassLoader = new PluginClassloader(jarUrl, PluginManager.class.getClassLoader());
-        Class<?> PluginClass = pluginClassLoader.loadClass(pluginMain);
-        ObjectMapper mapper = new ObjectMapper();
-        TypeFactory defaultInstance = TypeFactory.createDefaultInstance();
-        mapper.setTypeFactory(defaultInstance);
-        JacksonConverter jacksonConverter = new JacksonConverter(mapper);
-        TaskService<?> taskService = (TaskService<?>) PluginClass.getDeclaredConstructor(JsonConverter.class,PluginDataInteraction.class).newInstance(jacksonConverter,pluginDataInteraction);
-        Type[] genericInterfaces = taskService.getClass().getGenericInterfaces();
-        ParameterizedType parameterizedType = (ParameterizedType) genericInterfaces[0];
-        Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
-        Class<?> dataType=(Class<?>) actualTypeArguments[0];
-        // 保存插件引用
-
-        plugins.put(pluginMain, new PluginContainer(taskService, pluginClassLoader,defaultPluginContext,dataType,jacksonConverter));
+        Class<?> PluginClass = null;
+        try {
+            PluginClass = pluginClassLoader.loadClass(pluginMain);
+            ObjectMapper mapper = new ObjectMapper();
+            TypeFactory defaultInstance = TypeFactory.createDefaultInstance();
+            mapper.setTypeFactory(defaultInstance);
+            JacksonConverter jacksonConverter = new JacksonConverter(mapper);
+            defaultPluginContext.registerService(JsonConverter.class, jacksonConverter);
+            TaskService<?> taskService = (TaskService<?>) PluginClass.getDeclaredConstructor(PluginContext.class).newInstance(defaultPluginContext);
+            Type[] genericInterfaces = taskService.getClass().getGenericInterfaces();
+            ParameterizedType parameterizedType = (ParameterizedType) genericInterfaces[0];
+            Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
+            Class<?> dataType=(Class<?>) actualTypeArguments[0];
+            // 保存插件引用
+            plugins.put(pluginMain, new PluginContainer(taskService, pluginClassLoader,defaultPluginContext,dataType,jacksonConverter));
+        } catch (Exception e) {
+            try {
+                ((URLClassLoader) pluginClassLoader).close();
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+            throw new RuntimeException(e);
+        }
     }
 
     // 卸载插件

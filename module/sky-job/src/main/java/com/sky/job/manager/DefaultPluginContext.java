@@ -1,5 +1,7 @@
 package com.sky.job.manager;
 
+import com.sky.base.service.PluginContext;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 

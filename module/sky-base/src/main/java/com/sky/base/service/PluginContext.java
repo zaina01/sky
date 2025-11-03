@@ -1,4 +1,4 @@
-package com.sky.job.manager;
+package com.sky.base.service;
 
 public interface PluginContext {
     <T> T getService(Class<T> serviceType);

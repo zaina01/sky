@@ -3,7 +3,7 @@ package com.sky.job.plugin;
 
 import com.sky.base.service.JsonConverter;
 import com.sky.base.service.TaskService;
-import com.sky.job.manager.PluginContext;
+import com.sky.base.service.PluginContext;
 
 import java.lang.ref.WeakReference;
 

@@ -1,10 +1,7 @@
 package com.open.demo;
 
 
-import com.sky.base.service.JsonConverter;
-import com.sky.base.service.LogMessage;
-import com.sky.base.service.PluginDataInteraction;
-import com.sky.base.service.TaskService;
+import com.sky.base.service.*;
 
 import java.util.List;
 
@@ -12,9 +9,9 @@ public class TaskServiceImpl implements TaskService<Cat> {
     private final PluginDataInteraction pluginDataInteraction;
     private final JsonConverter jsonConverter;
 
-    public TaskServiceImpl(JsonConverter jsonConverter, PluginDataInteraction pluginDataInteraction) {
-        this.pluginDataInteraction = pluginDataInteraction;
-        this.jsonConverter = jsonConverter;
+    public TaskServiceImpl(PluginContext pluginContext) {
+        this.pluginDataInteraction = pluginContext.getService(PluginDataInteraction.class);
+        this.jsonConverter = pluginContext.getService(JsonConverter.class);
     }
 
     @Override
