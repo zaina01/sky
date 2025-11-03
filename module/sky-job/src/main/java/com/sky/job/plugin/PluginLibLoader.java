@@ -1,9 +1,8 @@
-package com.sky.loader.plugin;
+package com.sky.job.plugin;
 
 
-import org.springframework.boot.loader.launch.LaunchedClassLoader;
+//import org.springframework.boot.loader.launch.LaunchedClassLoader;
 
-import java.net.URL;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -56,20 +55,20 @@ public class PluginLibLoader
         }
         return new ResultLoader(false,null);
     }
-    public static void putApplicationLib(ClassLoader classLoader){
-        System.out.println("classLoader"+classLoader);
-        if (classLoader instanceof LaunchedClassLoader launchedClassLoader) {
-            URL[] urls = launchedClassLoader.getURLs();
-            for (URL url : urls) {
-                String path = url.getPath();
-                if (path.contains("BOOT-INF/lib")) {
-                    int startIndex=path.lastIndexOf("lib/")+"lib/".length();
-                    int endIndex=path.lastIndexOf("jar")+"jar".length();
-                    String libName = path.substring(startIndex,endIndex);
-                    LibDetails libNameAndVersion = getLibNameAndVersion(libName);
-                    applicationCache.put(libNameAndVersion.getLibName(),libNameAndVersion);
-                }
-            }
-        }
-    }
+//    public static void putApplicationLib(ClassLoader classLoader){
+//        System.out.println("classLoader"+classLoader);
+//        if (classLoader instanceof LaunchedClassLoader launchedClassLoader) {
+//            URL[] urls = launchedClassLoader.getURLs();
+//            for (URL url : urls) {
+//                String path = url.getPath();
+//                if (path.contains("BOOT-INF/lib")) {
+//                    int startIndex=path.lastIndexOf("lib/")+"lib/".length();
+//                    int endIndex=path.lastIndexOf("jar")+"jar".length();
+//                    String libName = path.substring(startIndex,endIndex);
+//                    LibDetails libNameAndVersion = getLibNameAndVersion(libName);
+//                    applicationCache.put(libNameAndVersion.getLibName(),libNameAndVersion);
+//                }
+//            }
+//        }
+//    }
 }

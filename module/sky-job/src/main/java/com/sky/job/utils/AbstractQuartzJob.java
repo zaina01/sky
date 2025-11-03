@@ -28,7 +28,7 @@ public abstract class AbstractQuartzJob implements Job {
         if (e != null) {
             log.error(e.getMessage());
             jobLog.setStatus("1");
-            logMessage.print(e.getMessage());
+            logMessage.print(e.getMessage(),true);
         }else {
             jobLog.setStatus("0");
             logMessage.print("",true);

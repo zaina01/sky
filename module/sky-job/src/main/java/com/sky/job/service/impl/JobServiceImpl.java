@@ -4,14 +4,15 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sky.job.domain.Job;
 import com.sky.job.domain.PluginInfo;
+import com.sky.job.domain.R;
 import com.sky.job.exception.ServiceException;
+import com.sky.job.manager.PluginManager;
 import com.sky.job.mapper.JobMapper;
+import com.sky.job.plugin.LibDetails;
 import com.sky.job.service.JobService;
 import com.sky.job.utils.CronUtils;
 import com.sky.job.utils.JarFileSystemReader;
 import com.sky.job.utils.QuartzUtils;
-import com.sky.loader.manager.PluginManager;
-import com.sky.loader.plugin.LibDetails;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +37,7 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
     private final JobMapper jobMapper;
     private final Scheduler scheduler;
     private final PluginManager pluginManager;
-    private static final String PLUGIN_INFO_PATH="BOOT-INF/classes/plugin-info.json";
+    private static final String PLUGIN_INFO_PATH="plugin-info.json";
     private static final String UPLOAD_DIR="D:\\Files\\plugins";
 
     JobServiceImpl(JobMapper jobMapper, @Autowired Scheduler scheduler,@Autowired PluginManager pluginManager) {
@@ -78,16 +79,17 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
 
     @Transactional
     @Override
-    public boolean deleteJobById(Long id) throws Exception {
+    public R deleteJobById(Long id) {
         Job job = jobMapper.selectJobById(id);
         String filePath = job.getFilePath();
         int i = jobMapper.deleteJobById(id);
         if (i == 1) {
             Path path = Paths.get(filePath);
-            unloadPluginJar(job,path);
-            return true;
+            boolean unloaded = unloadPluginJar(job, path);
+            if (unloaded) return R.ok("卸载成功 类加载器已被GC回收，其所加载的类可能已被卸载。");
+            return R.error("卸载成功 可能由于插件原因类加载器未被GC回，请联系插件开发者排查。");
         }
-        return false;
+        return R.error("操作失败");
     }
 
     @Override
@@ -124,6 +126,8 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
         String s = JarFileSystemReader.readJsonFromJar(tempFile, PLUGIN_INFO_PATH);
         boolean deleteIfExists = Files.deleteIfExists(tempFile);//删除临时文件
         System.out.println("删除临时文件:"+deleteIfExists);
+
+        Path versionPath = path.resolve(libDetails.getLibVersion());
 //        ObjectMapper mapper = new ObjectMapper();
 //        PluginInfo pluginInfo = mapper.readValue(s, PluginInfo.class);
 //        String old = JarFileSystemReader.readJsonFromJar(path, PLUGIN_INFO_PATH);
@@ -136,7 +140,7 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
             if (max.isPresent()) {
                 Path oldPath = max.get();
                 String OldVersion = oldPath.getFileName().toString();
-                if (OldVersion.compareTo(libDetails.getLibVersion())<1) throw new ServiceException("不能重复安装或降级安装!");
+                if (OldVersion.compareTo(libDetails.getLibVersion())>-1) throw new ServiceException("不能重复安装或降级安装!");
                 Stream<Path> list1 = Files.list(oldPath);
                 Optional<Path> oldFile = list1.filter(item -> !Files.isDirectory(item)).findAny();
                 list1.close();
@@ -147,8 +151,9 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
                 PluginInfo oldPluginInfo = mapper.readValue(jsonFromJar, PluginInfo.class);
                 Job job = jobMapper.selectJobByInvokeTarget(oldPluginInfo.getTaskClass());
                 this.unloadPluginJar(job,oldFilePath);
-                Path filePath = path.resolve(libDetails.getLibVersion(),file.getOriginalFilename());
-                if (!Files.exists(filePath)) Files.createFile(filePath);
+
+                if (!Files.exists(versionPath)) Files.createDirectories(versionPath);
+                Path filePath=versionPath.resolve(file.getOriginalFilename());
                 Files.copy(file.getInputStream(),filePath, StandardCopyOption.REPLACE_EXISTING);
                 PluginInfo pluginInfo = mapper.readValue(s, PluginInfo.class);
                 job.setInvokeTarget(pluginInfo.getTaskClass());
@@ -157,17 +162,41 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
                 this.loadPluginJar(job,filePath);
                 QuartzUtils.createQuartzJob(scheduler,job);
             }else {
-                throw new ServiceException("查找在用版本目录出错");
+                Job job = new Job();
+                try {
+                    ObjectMapper mapper = new ObjectMapper();
+                    if (!Files.exists(versionPath)){
+                        Files.createDirectories(versionPath);
+                    }
+                    Path filePath=versionPath.resolve(file.getOriginalFilename());
+                    Files.copy(file.getInputStream(),filePath, StandardCopyOption.REPLACE_EXISTING);
+                    PluginInfo pluginInfo = mapper.readValue(s, PluginInfo.class);
+                    job.setJobName(pluginInfo.getName());
+                    job.setJobStatus("0");
+                    job.setInvokeTarget(pluginInfo.getTaskClass());
+                    job.setMisfirePolicy("0");
+                    job.setCronExpression(StringUtils.hasText(pluginInfo.getCron()) ? pluginInfo.getCron() : "10 10 10 * * *") ;
+                    job.setConcurrent("1");
+                    job.setFilePath(filePath.toString());
+                    job.setVersion(libDetails.getLibVersion());
+                    boolean valid = CronUtils.isValid(job.getCronExpression());
+                    if (!valid) throw new ServiceException("cron表达式校验失败");
+                    int i = jobMapper.insertJob(job);
+                    this.loadPluginJar(job,filePath);
+                    QuartzUtils.createQuartzJob(scheduler,job);
+                }catch (Exception e){
+                    log.error(e.getMessage(),e);
+                    this.unloadPluginJar(job,versionPath.resolve(file.getOriginalFilename()));
+                    throw new RuntimeException(e.getMessage());
+                }
             }
         }
-
-
-
     }
 
     @Transactional
     @Override
-    public boolean installPluginJar(MultipartFile file,Path path) throws IOException {
+    public boolean installPluginJar(MultipartFile file,Path path,String version) {
+        Job job = new Job();
         try {
             ObjectMapper mapper = new ObjectMapper();
             if (!Files.exists(path)){
@@ -176,7 +205,6 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
             Files.copy(file.getInputStream(),path, StandardCopyOption.REPLACE_EXISTING);
             String s = JarFileSystemReader.readJsonFromJar(path, PLUGIN_INFO_PATH);
             PluginInfo pluginInfo = mapper.readValue(s, PluginInfo.class);
-            Job job = new Job();
             job.setJobName(pluginInfo.getName());
             job.setJobStatus("0");
             job.setInvokeTarget(pluginInfo.getTaskClass());
@@ -184,28 +212,35 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
             job.setCronExpression(StringUtils.hasText(pluginInfo.getCron()) ? pluginInfo.getCron() : "10 10 10 * * *") ;
             job.setConcurrent("1");
             job.setFilePath(path.toString());
+            job.setVersion(version);
             boolean valid = CronUtils.isValid(job.getCronExpression());
             if (!valid) throw new ServiceException("cron表达式校验失败");
-            this.loadPluginJar(job,path);
             int i = jobMapper.insertJob(job);
+            this.loadPluginJar(job,path);
             QuartzUtils.createQuartzJob(scheduler,job);
             return i>0;
         }catch (Exception e){
             log.error(e.getMessage(),e);
-            Files.deleteIfExists(path);
+            this.unloadPluginJar(job,path);
             throw new RuntimeException(e.getMessage());
         }
     }
     @Override
     public void loadPluginJar(Job job,Path path) throws Exception {
-        pluginManager.loadPlugin(job.getInvokeTarget(),path.toFile());
+        pluginManager.loadPlugin(job,path.toUri().toURL());
     }
 
     @Override
-    public void unloadPluginJar(Job job, Path path) throws Exception {
-        scheduler.deleteJob(QuartzUtils.getQuartzJobKey(job.getJobId()));
-        pluginManager.unloadPlugin(job.getInvokeTarget());
-        Files.deleteIfExists(path);
+    public boolean unloadPluginJar(Job job, Path path) {
+        try {
+            scheduler.deleteJob(QuartzUtils.getQuartzJobKey(job.getJobId()));
+            boolean unloaded = pluginManager.unloadPlugin(job.getInvokeTarget());
+            Files.deleteIfExists(path);
+            Files.deleteIfExists(path.getParent());
+            return unloaded;
+        } catch (SchedulerException | IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 

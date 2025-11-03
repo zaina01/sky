@@ -16,10 +16,11 @@
         <result property="updateTime"     column="update_time"     />
         <result property="remark"         column="remark"          />
         <result property="filePath"         column="file_path"          />
+        <result property="version"         column="version"          />
     </resultMap>
 
     <sql id="selectJobVo">
-        select job_id,job_name,cron_expression,job_status,misfire_policy,concurrent,invoke_target,create_time,update_time,remark,file_path
+        select job_id,job_name,cron_expression,job_status,misfire_policy,concurrent,invoke_target,create_time,update_time,remark,file_path,version
         from job
     </sql>
     
@@ -49,6 +50,7 @@
         <if test="invokeTarget != null and invokeTarget != ''">invoke_target,</if>
         <if test="remark != null and remark != ''">remark,</if>
         <if test="filePath != null and filePath != ''">file_path,</if>
+        <if test="version != null and version != ''">version,</if>
         create_time
         )values(
         <if test="jobId != null and jobId != 0">#{jobId},</if>
@@ -60,6 +62,7 @@
         <if test="invokeTarget != null and invokeTarget != ''">#{invokeTarget},</if>
         <if test="remark != null and remark != ''">#{remark},</if>
         <if test="filePath != null and filePath != ''">#{filePath},</if>
+        <if test="version != null and version != ''">#{version},</if>
         sysdate()
         )
     </insert>
@@ -73,6 +76,8 @@
             <if test="concurrent != null and concurrent != ''">concurrent = #{concurrent},</if>
 <!--            <if test="invokeTarget !=null and invokeTarget != ''">invoke_target = #{invokeTarget},</if>-->
             <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="filePath != null and remark != ''">file_path = #{filePath},</if>
+            <if test="version != null and version != ''">version = #{version},</if>
             update_time = sysdate()
         </set>
         where job_id = #{jobId}

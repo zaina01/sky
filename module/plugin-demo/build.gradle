@@ -1,13 +1,15 @@
 
 plugins {
-    id 'org.springframework.boot'
+    id 'java-library'
 }
 
-
+//groupId = 'com.open.demo'
+//artifactId = 'open-demo' // 在这里指定自定义的artifactId
+version = '1.0.5'
 dependencies {
     compileOnly project(':sky-base')
     testImplementation project(':sky-base')
-    implementation 'org.springframework.boot:spring-boot-starter'
+//    implementation 'org.springframework.boot:spring-boot-starter'
 
 }
 

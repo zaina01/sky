@@ -11,8 +11,6 @@ rootProject.name = 'sky'
 include 'sky-base'
 include 'sky-job'
 include 'plugin-demo'
-include 'sky-loader'
 project(':sky-base').projectDir = new File(settingsDir, 'module/sky-base')
 project(':sky-job').projectDir = new File(settingsDir, 'module/sky-job')
 project(':plugin-demo').projectDir = new File(settingsDir, 'module/plugin-demo')
-project(':sky-loader').projectDir = new File(settingsDir, 'module/sky-loader')

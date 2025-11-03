@@ -1,4 +1,4 @@
-package com.sky.loader.plugin;
+package com.sky.job.plugin;
 
 public class ResultLoader {
     private final boolean exist;

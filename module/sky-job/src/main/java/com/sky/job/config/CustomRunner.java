@@ -3,7 +3,6 @@ package com.sky.job.config;
 import com.sky.job.domain.Job;
 import com.sky.job.service.JobService;
 import com.sky.job.utils.QuartzUtils;
-import com.sky.loader.plugin.PluginLibLoader;
 import org.quartz.Scheduler;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -23,7 +22,7 @@ public class CustomRunner  implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        PluginLibLoader.putApplicationLib(CustomRunner.class.getClassLoader());
+//        PluginLibLoader.putApplicationLib(CustomRunner.class.getClassLoader());
         scheduler.clear();
         List<Job> jobs = jobService.selectJobList();
         for (Job job : jobs) {

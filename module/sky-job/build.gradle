@@ -9,11 +9,11 @@ plugins {
 //        into('/')
 //    }
 //}
-test {
-    enabled = false
-}
+//test {
+//    enabled = false
+//}
 dependencies {
-    implementation project(':sky-loader')
+    implementation project(':sky-base')
     implementation 'org.quartz-scheduler:quartz:2.5.0'
     implementation 'com.baomidou:mybatis-plus-spring-boot3-starter:3.5.12'
     implementation 'com.alibaba:druid-spring-boot-starter:1.2.25'

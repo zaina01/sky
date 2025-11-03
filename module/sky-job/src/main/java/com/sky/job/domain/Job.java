@@ -43,6 +43,7 @@ public class Job {
     private LocalDateTime updateTime;
 
     private String remark;
+    private String version;
 
     private String filePath;
 
@@ -134,6 +135,14 @@ public class Job {
         this.filePath = filePath;
     }
 
+    public String getVersion() {
+        return version;
+    }
+    public void setVersion(String version) {
+        this.version = version;
+    }
+
+
     @Override
     public String toString() {
         return "Job{" +
@@ -147,6 +156,7 @@ public class Job {
                 ", createTime=" + createTime +
                 ", updateTime=" + updateTime +
                 ", remark='" + remark + '\'' +
+                ", version='" + version + '\'' +
                 ", filePath='" + filePath + '\'' +
                 '}';
     }

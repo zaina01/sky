@@ -2,7 +2,8 @@ package com.sky.job.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sky.job.domain.Job;
-import com.sky.loader.plugin.LibDetails;
+import com.sky.job.domain.R;
+import com.sky.job.plugin.LibDetails;
 import org.quartz.SchedulerException;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,7 +44,7 @@ public interface JobService extends IService<Job> {
      * @param id 任务id
      * @return 操作是否成功
      */
-    boolean deleteJobById(Long id) throws Exception;
+    R deleteJobById(Long id) throws Exception;
     Job selectJobByInvokeTarget(String invokeTarget);
 
     /**
@@ -67,10 +68,10 @@ public interface JobService extends IService<Job> {
      */
     void updatePluginJar(MultipartFile file, Path path, LibDetails libDetails) throws Exception;
 
-    boolean installPluginJar(MultipartFile file,Path path) throws IOException;
+    boolean installPluginJar(MultipartFile file,Path path,String version) throws IOException;
     Path resolve(String dir) throws IOException;
 
     void loadPluginJar(Job job, Path path) throws Exception;
 
-    void unloadPluginJar(Job job, Path path) throws Exception;
+    boolean unloadPluginJar(Job job, Path path) throws Exception;
 }

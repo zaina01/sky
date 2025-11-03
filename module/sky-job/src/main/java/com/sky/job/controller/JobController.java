@@ -3,9 +3,9 @@ package com.sky.job.controller;
 import com.sky.job.domain.Job;
 import com.sky.job.domain.R;
 import com.sky.job.exception.ServiceException;
+import com.sky.job.plugin.LibDetails;
+import com.sky.job.plugin.PluginLibLoader;
 import com.sky.job.service.JobService;
-import com.sky.loader.plugin.LibDetails;
-import com.sky.loader.plugin.PluginLibLoader;
 import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,7 +45,7 @@ public class JobController {
             if (Files.exists(path)) {
                 jobService.updatePluginJar(file,path,libNameAndVersion);
             }else {
-                if (!jobService.installPluginJar(file,path.resolve(libNameAndVersion.getLibVersion(),file.getOriginalFilename()))) return R.error();
+                if (!jobService.installPluginJar(file,path.resolve(libNameAndVersion.getLibVersion(),file.getOriginalFilename()),libNameAndVersion.getLibVersion())) return R.error();
             }
             return R.ok();
         }catch (Exception e){
@@ -61,9 +61,7 @@ public class JobController {
     }
     @DeleteMapping("/{id}")
     public  R deleteJob(@PathVariable Long id) throws Exception {
-        boolean i = jobService.deleteJobById(id);
-        if (i)return R.ok();
-        return R.error();
+        return jobService.deleteJobById(id);
     }
     @GetMapping("/{id}")
     public  R selectJobById(@PathVariable Long id){

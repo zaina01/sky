@@ -14,6 +14,7 @@ public class Column {
     }
     public Column(String dataKey, String title, String width, String align) {
         this.dataKey=dataKey;
+        this.key=dataKey;
         this.title=title;
         this.width=width;
         this.align=align;
