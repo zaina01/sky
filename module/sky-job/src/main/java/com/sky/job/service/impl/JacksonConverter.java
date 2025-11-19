@@ -10,6 +10,9 @@ import java.util.List;
 
 public class JacksonConverter implements JsonConverter {
     private ObjectMapper objectMapper;
+    public JacksonConverter() {
+        this.objectMapper = new ObjectMapper();
+    }
     public JacksonConverter(ObjectMapper objectMapper){
         this.objectMapper = objectMapper;
         try {
@@ -30,7 +33,7 @@ public class JacksonConverter implements JsonConverter {
     @Override
     public <T> List<T> parseArray(String text, Class<T> clazz) {
         try {
-            return objectMapper.readValue(text, new TypeReference<List<T>>() {});
+            return objectMapper.readValue(text, objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }

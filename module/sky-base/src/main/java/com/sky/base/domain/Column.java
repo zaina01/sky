@@ -7,6 +7,7 @@ public class Column {
     private String width="100";
     private String align="center";
     private boolean primaryKey=false;
+        private boolean required=false;
 
     public Column(String dataKey, String title) {
         this.dataKey=dataKey;
@@ -68,6 +69,14 @@ public class Column {
         this.primaryKey = primaryKey;
     }
 
+    public boolean isRequired() {
+        return required;
+    }
+
+    public void setRequired(boolean required) {
+        this.required = required;
+    }
+
     @Override
     public String toString() {
         return "Column{" +
@@ -77,6 +86,7 @@ public class Column {
                 ", width='" + width + '\'' +
                 ", align='" + align + '\'' +
                 ", primaryKey=" + primaryKey +
+                ", required=" + required +
                 '}';
     }
 }

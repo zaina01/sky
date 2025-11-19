@@ -27,7 +27,7 @@ public class CustomRunner  implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
 //        PluginLibLoader.putApplicationLib(CustomRunner.class.getClassLoader());
         scheduler.clear();
-        List<Job> jobs = jobService.selectJobList();
+        List<Job> jobs = jobService.selectJobList(new Job());
         for (Job job : jobs) {
             try {
                 jobService.loadPluginJar(job, Paths.get(job.getFilePath()));

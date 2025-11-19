@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.job.mapper.NotifyMapper">
+
+    <!-- 基础ResultMap -->
+    <resultMap id="BaseResultMap" type="com.sky.job.domain.Notify">
+        <id column="id" property="id"/>
+        <result column="notify_name" property="notifyName"/>
+        <result column="data" property="data"/>
+
+        <result property="createTime"     column="create_time"     />
+        <result property="updateTime"     column="update_time"     />
+        <result property="remark"         column="remark"          />
+    </resultMap>
+
+    <sql id="selectNotifyVo">
+        select id,notify_name,data,create_time,update_time,remark
+        from notify
+    </sql>
+
+    <select id="selectNotifyList" parameterType="com.sky.job.domain.Notify" resultMap="BaseResultMap">
+        <include refid="selectNotifyVo"/>
+        <where>
+            <if test="notifyName != null and notifyName != ''">
+                and notify_name = #{notifyName}
+            </if>
+        </where>
+    </select>
+    <select id="selectNotifyById" parameterType="Long" resultMap="BaseResultMap">
+        <include refid="selectNotifyVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectNotifyByName" parameterType="string" resultMap="BaseResultMap">
+        <include refid="selectNotifyVo"/>
+        where notify_name = #{notifyName}
+    </select>
+
+    <insert id="insertNotify" parameterType="com.sky.job.domain.Notify" useGeneratedKeys="true" keyProperty="id">
+        insert into notify(
+        <if test="id != null">id,</if>
+        <if test="notifyName != null and notifyName != ''">notify_name,</if>
+        <if test="data != null and data != ''">data,</if>
+        <if test="remark != null and remark != ''">remark,</if>
+        create_time
+        )values(
+        <if test="id != null">#{id},</if>
+        <if test="notifyName != null and notifyName != ''">#{notifyName},</if>
+        <if test="data != null and data != ''">#{data},</if>
+        <if test="remark != null and remark != ''">#{remark},</if>
+        sysdate()
+        )
+    </insert>
+    <update id="updateNotify" parameterType="com.sky.job.domain.Notify">
+        update notify
+        <set>
+            <if test="data != null and data != ''">data = #{data},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+    <delete id="deleteNotifyById" parameterType="Long">
+        delete from notify where id = #{id}
+    </delete>
+</mapper>

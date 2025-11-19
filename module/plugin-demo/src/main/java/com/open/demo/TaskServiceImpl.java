@@ -6,18 +6,14 @@ import com.sky.base.service.*;
 import java.util.List;
 
 public class TaskServiceImpl implements TaskService<Cat> {
-    private final PluginDataInteraction pluginDataInteraction;
-    private final JsonConverter jsonConverter;
-
-    public TaskServiceImpl(PluginContext pluginContext) {
-        this.pluginDataInteraction = pluginContext.getService(PluginDataInteraction.class);
-        this.jsonConverter = pluginContext.getService(JsonConverter.class);
-    }
+    private PluginDataInteraction pluginDataInteraction;
+    private JsonConverter jsonConverter;
 
     @Override
     public void run(LogMessage logMessage) {
         logMessage.print("demo");
-        System.out.println(logMessage);
+        logMessage.carryTimePrintln("demo");
+        logMessage.pushMessage("demo");
     }
 
     @Override
@@ -46,4 +42,9 @@ public class TaskServiceImpl implements TaskService<Cat> {
         return demo > 0;
     }
 
+    @Override
+    public void setPluginContext(PluginContext pluginContext) {
+        this.pluginDataInteraction = pluginContext.getService(PluginDataInteraction.class);
+        this.jsonConverter = pluginContext.getService(JsonConverter.class);
+    }
 }

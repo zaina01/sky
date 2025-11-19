@@ -1,7 +1,12 @@
 package com.sky.job.controller;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import com.sky.job.domain.Job;
+import com.sky.job.domain.JobLog;
 import com.sky.job.domain.R;
+import com.sky.job.domain.unloadPluginResult;
 import com.sky.job.exception.ServiceException;
 import com.sky.job.plugin.LibDetails;
 import com.sky.job.plugin.PluginLibLoader;
@@ -43,7 +48,14 @@ public class JobController {
 
             Path path = jobService.resolve(libNameAndVersion.getLibName());
             if (Files.exists(path)) {
-                jobService.updatePluginJar(file,path,libNameAndVersion);
+                unloadPluginResult unloadPluginResult = jobService.updatePluginJar(file, path, libNameAndVersion);
+                if (unloadPluginResult!=null){
+                    if (unloadPluginResult.getResult()){
+                        return R.ok("更新成功 旧版本卸载成功 旧版类加载器已被GC回收，其所加载的类可能已被卸载。");
+                    }else {
+                        return R.error("更新成功 旧版本卸载成功 但可能由于插件原因旧版本的类加载器未被GC回，请联系插件开发者排查。");
+                    }
+                }
             }else {
                 if (!jobService.installPluginJar(file,path.resolve(libNameAndVersion.getLibVersion(),file.getOriginalFilename()),libNameAndVersion.getLibVersion())) return R.error();
             }
@@ -72,9 +84,14 @@ public class JobController {
         return R.error();
     }
     @GetMapping
-    public R selectJobList(){
-        List<Job> jobs = jobService.selectJobList();
-        return R.ok(jobs);
+    public R selectJobList(Integer pageNum, Integer pageSize,String jobName,String jobStatus){
+        try (Page<Job> _ = PageHelper.startPage(pageNum, pageSize)) {
+            Job job = new Job();
+            job.setJobName(jobName);
+            job.setJobStatus(jobStatus);
+            List<Job> jobLogs = jobService.selectJobList(job);
+            return R.ok(new PageInfo<>(jobLogs));
+        }
     }
 
     @PutMapping("/status")
@@ -92,5 +109,11 @@ public class JobController {
             throw new ServiceException(e.getMessage());
         }
 
+    }
+
+    @PostMapping("/run")
+    public R runJob(@RequestBody Job job) throws SchedulerException {
+        boolean run = jobService.run(job);
+        return run?R.ok():R.error("未查询到任务");
     }
 }

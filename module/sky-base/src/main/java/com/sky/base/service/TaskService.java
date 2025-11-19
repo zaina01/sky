@@ -21,6 +21,8 @@ public interface TaskService<T> {
     default List<T> AccountsSummary() {
         return null;
     }
-
+    void setPluginContext(PluginContext pluginContext);
     default void unloadPlugin(){}
+
+
 }

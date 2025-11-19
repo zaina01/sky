@@ -1,6 +1,7 @@
 package com.sky.job.plugin;
 
 
+import com.open.request.json.Json;
 import com.sky.base.service.JsonConverter;
 import com.sky.base.service.TaskService;
 import com.sky.base.service.PluginContext;
@@ -12,14 +13,12 @@ public class PluginContainer {
     private final WeakReference<ClassLoader> classLoader;
     private PluginContext pluginContext;
     private final WeakReference<Class<?>> dataType;
-    private JsonConverter jsonConverter;
 
-    public PluginContainer(TaskService<?> plugin, ClassLoader classLoader, PluginContext pluginContext, Class<?> dataType, JsonConverter jsonConverter) {
+    public PluginContainer(TaskService<?> plugin, ClassLoader classLoader, PluginContext pluginContext, Class<?> dataType) {
         this.plugin = plugin;
         this.classLoader = new WeakReference<>(classLoader);
         this.pluginContext = pluginContext;
         this.dataType = new WeakReference<>(dataType);
-        this.jsonConverter = jsonConverter;
     }
 
     public TaskService<?> getPlugin() {
@@ -38,16 +37,12 @@ public class PluginContainer {
         return dataType.get();
     }
 
-    public JsonConverter getJsonConverter() {
-        return jsonConverter;
-    }
 
     public void clear() {
-        this.jsonConverter.clearCache();
+        Json.clearCaches();
         this.plugin.unloadPlugin();
         this.plugin = null;
         this.pluginContext = null;
-        this.jsonConverter = null;
     }
 }
 

@@ -17,10 +17,11 @@
         <result property="remark"         column="remark"          />
         <result property="filePath"         column="file_path"          />
         <result property="version"         column="version"          />
+        <result property="author"         column="author"          />
     </resultMap>
 
     <sql id="selectJobVo">
-        select job_id,job_name,cron_expression,job_status,misfire_policy,concurrent,invoke_target,create_time,update_time,remark,file_path,version
+        select job_id,job_name,cron_expression,job_status,misfire_policy,concurrent,invoke_target,create_time,update_time,remark,file_path,version,author
         from job
     </sql>
     
@@ -28,7 +29,7 @@
             <include refid="selectJobVo"/>
             <where>
                 <if test="jobName != null and jobName != '' ">
-                    and job_name like concat('%',#{JobName},'%')
+                    and job_name like concat('%',#{jobName},'%')
                 </if>
                 <if test="jobStatus != null and jobStatus != ''">
                     and job_status = #{jobStatus}
@@ -51,6 +52,7 @@
         <if test="remark != null and remark != ''">remark,</if>
         <if test="filePath != null and filePath != ''">file_path,</if>
         <if test="version != null and version != ''">version,</if>
+        <if test="author != null and author != ''">author,</if>
         create_time
         )values(
         <if test="jobId != null and jobId != 0">#{jobId},</if>
@@ -63,13 +65,14 @@
         <if test="remark != null and remark != ''">#{remark},</if>
         <if test="filePath != null and filePath != ''">#{filePath},</if>
         <if test="version != null and version != ''">#{version},</if>
+        <if test="author != null and author != ''">#{author},</if>
         sysdate()
         )
     </insert>
     <update id="updateJob" parameterType="com.sky.job.domain.Job">
         update job
         <set>
-<!--            <if test="jobName != null and jobName != ''">job_name = #{jobName},</if>-->
+            <if test="jobName != null and jobName != ''">job_name = #{jobName},</if>
             <if test="cronExpression != null and cronExpression != ''">cron_expression = #{cronExpression},</if>
             <if test="jobStatus != null and jobStatus != ''">job_status = #{jobStatus},</if>
             <if test="misfirePolicy != null and misfirePolicy != ''">misfire_policy = #{misfirePolicy},</if>
@@ -78,6 +81,7 @@
             <if test="remark != null and remark != ''">remark = #{remark},</if>
             <if test="filePath != null and remark != ''">file_path = #{filePath},</if>
             <if test="version != null and version != ''">version = #{version},</if>
+            <if test="author != null and author != ''">author = #{author},</if>
             update_time = sysdate()
         </set>
         where job_id = #{jobId}

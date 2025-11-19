@@ -12,4 +12,5 @@ public @interface ColumnInfo {
     boolean primaryKey() default false;
     String width() default "100";
     String align() default "center";
+    boolean required() default false;
 }

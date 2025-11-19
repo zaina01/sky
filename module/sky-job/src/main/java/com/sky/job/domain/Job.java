@@ -44,6 +44,7 @@ public class Job {
 
     private String remark;
     private String version;
+    private String author;
 
     private String filePath;
 
@@ -142,6 +143,13 @@ public class Job {
         this.version = version;
     }
 
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
 
     @Override
     public String toString() {
@@ -157,6 +165,7 @@ public class Job {
                 ", updateTime=" + updateTime +
                 ", remark='" + remark + '\'' +
                 ", version='" + version + '\'' +
+                ", author='" + author + '\'' +
                 ", filePath='" + filePath + '\'' +
                 '}';
     }

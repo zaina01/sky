@@ -2,6 +2,7 @@ package com.sky.job.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sky.job.domain.Job;
+import com.sky.job.domain.unloadPluginResult;
 import com.sky.job.domain.R;
 import com.sky.job.plugin.LibDetails;
 import org.quartz.SchedulerException;
@@ -14,12 +15,14 @@ import java.util.List;
 public interface JobService extends IService<Job> {
     /**
      * 查询所有任务
+     *
      * @return 任务集合
      */
-    List<Job> selectJobList();
+    List<Job> selectJobList(Job job);
 
     /**
      * 根据id查询任务
+     *
      * @param id 任务id
      * @return 任务
      */
@@ -27,6 +30,7 @@ public interface JobService extends IService<Job> {
 
     /**
      * 新增任务
+     *
      * @param job 任务
      * @return 影响行数
      */
@@ -34,6 +38,7 @@ public interface JobService extends IService<Job> {
 
     /**
      * 修改任务
+     *
      * @param job 任务
      * @return 影响行数
      */
@@ -41,14 +46,17 @@ public interface JobService extends IService<Job> {
 
     /**
      * 删除任务
+     *
      * @param id 任务id
      * @return 操作是否成功
      */
     R deleteJobById(Long id) throws Exception;
+
     Job selectJobByInvokeTarget(String invokeTarget);
 
     /**
      * 暂停热任务
+     *
      * @param id 任务id
      * @return 影响行数
      */
@@ -56,6 +64,7 @@ public interface JobService extends IService<Job> {
 
     /**
      * 恢复任务
+     *
      * @param id 任务id
      * @return 影响行数
      */
@@ -64,14 +73,24 @@ public interface JobService extends IService<Job> {
 
     /**
      * 更新插件jar包
+     *
      * @param file 文件
      */
-    void updatePluginJar(MultipartFile file, Path path, LibDetails libDetails) throws Exception;
+    unloadPluginResult updatePluginJar(MultipartFile file, Path path, LibDetails libDetails) throws Exception;
 
-    boolean installPluginJar(MultipartFile file,Path path,String version) throws IOException;
+    boolean installPluginJar(MultipartFile file, Path path, String version) throws IOException;
+
     Path resolve(String dir) throws IOException;
 
     void loadPluginJar(Job job, Path path) throws Exception;
 
     boolean unloadPluginJar(Job job, Path path) throws Exception;
+
+    /**
+     * 执行任务
+     * @param job 任务对象
+     * @return boolean
+     * @throws SchedulerException
+     */
+    boolean run(Job job) throws SchedulerException;
 }

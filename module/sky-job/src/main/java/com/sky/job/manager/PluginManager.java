@@ -3,6 +3,7 @@ package com.sky.job.manager;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.TypeFactory;
+import com.open.request.json.Json;
 import com.sky.base.service.JsonConverter;
 import com.sky.base.service.PluginContext;
 import com.sky.base.service.PluginDataInteraction;
@@ -64,18 +65,14 @@ public class PluginManager implements ApplicationContextAware {
         Class<?> PluginClass = null;
         try {
             PluginClass = pluginClassLoader.loadClass(pluginMain);
-            ObjectMapper mapper = new ObjectMapper();
-            TypeFactory defaultInstance = TypeFactory.createDefaultInstance();
-            mapper.setTypeFactory(defaultInstance);
-            JacksonConverter jacksonConverter = new JacksonConverter(mapper);
-            defaultPluginContext.registerService(JsonConverter.class, jacksonConverter);
-            TaskService<?> taskService = (TaskService<?>) PluginClass.getDeclaredConstructor(PluginContext.class).newInstance(defaultPluginContext);
+            TaskService<?> taskService = (TaskService<?>) PluginClass.getDeclaredConstructor().newInstance();
+            taskService.setPluginContext(defaultPluginContext);
             Type[] genericInterfaces = taskService.getClass().getGenericInterfaces();
             ParameterizedType parameterizedType = (ParameterizedType) genericInterfaces[0];
             Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
             Class<?> dataType=(Class<?>) actualTypeArguments[0];
             // 保存插件引用
-            plugins.put(pluginMain, new PluginContainer(taskService, pluginClassLoader,defaultPluginContext,dataType,jacksonConverter));
+            plugins.put(pluginMain, new PluginContainer(taskService, pluginClassLoader,defaultPluginContext,dataType));
         } catch (Exception e) {
             try {
                 ((URLClassLoader) pluginClassLoader).close();

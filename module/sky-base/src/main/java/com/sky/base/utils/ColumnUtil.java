@@ -23,6 +23,7 @@ public class ColumnUtil {
             boolean primaryKey = columnInfo.primaryKey();
             Column column=new Column(name,title,width,align);
             column.setPrimaryKey(primaryKey);
+            column.setRequired(columnInfo.required());
             columns.add(column);
         }
         return columns;

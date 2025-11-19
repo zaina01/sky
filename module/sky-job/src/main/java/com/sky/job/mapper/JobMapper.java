@@ -8,7 +8,7 @@ import java.util.List;
 
 @Mapper
 public interface JobMapper extends BaseMapper<Job> {
-    List<Job> selectJobList();
+    List<Job> selectJobList(Job job);
     Job selectJobById(Long id);
     int insertJob(Job job);
     int updateJob(Job job);
