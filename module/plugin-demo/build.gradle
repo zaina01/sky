@@ -1,22 +1,15 @@
+
 plugins {
-    id 'org.springframework.boot' version '3.5.5'
-    id 'io.spring.dependency-management' version '1.1.7'
+    id 'java-library'
 }
 
-repositories {
-    mavenCentral()
-}
-
+//groupId = 'com.open.demo'
+//artifactId = 'open-demo' // 在这里指定自定义的artifactId
+version = '1.1.0'
 dependencies {
     compileOnly project(':sky-base')
     testImplementation project(':sky-base')
-    implementation 'org.springframework.boot:spring-boot-starter'
-    runtimeOnly 'com.mysql:mysql-connector-j'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    compileOnly("org.springframework.boot:spring-boot-loader")
+//    implementation 'org.springframework.boot:spring-boot-starter'
+
 }
 
-test {
-    useJUnitPlatform()
-}

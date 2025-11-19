@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.job.mapper.PluginDataMapper">
+
+    <!-- 基础ResultMap -->
+    <resultMap id="BaseResultMap" type="com.sky.job.domain.PluginData">
+        <id column="id" property="id"/>
+        <result column="job_id" property="jobId"/>
+        <result column="plugin_data_name" property="pluginDataName"/>
+        <result column="plugin_key" property="pluginKey"/>
+        <result column="json" property="json"/>
+        <result property="createTime"     column="create_time"     />
+        <result property="updateTime"     column="update_time"     />
+        <result property="remark"         column="remark"          />
+    </resultMap>
+
+    <sql id="selectJobVo">
+        select id,job_id,plugin_data_name,plugin_key,json,create_time,update_time,remark
+        from plugin_data
+    </sql>
+
+    <select id="selectPluginDataList" parameterType="com.sky.job.domain.PluginData" resultMap="BaseResultMap">
+        <include refid="selectJobVo"/>
+        <where>
+            <if test="jobId != null and jobId != '' ">
+                and job_id =#{jobId}
+            </if>
+            <if test="pluginDataName != null and pluginDataName != ''">
+                and plugin_data_name = #{pluginDataName}
+            </if>
+        </where>
+    </select>
+    <select id="selectPluginDataById" parameterType="Long" resultMap="BaseResultMap">
+        <include refid="selectJobVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectPluginDataByPlugin" parameterType="com.sky.job.domain.PluginData" resultMap="BaseResultMap">
+        <include refid="selectJobVo"/>
+        where job_id = #{jobId} and plugin_data_name=#{pluginDataName} and plugin_key=#{pluginKey}
+    </select>
+
+    <insert id="insertPluginData" parameterType="com.sky.job.domain.PluginData" useGeneratedKeys="true" keyProperty="jobId">
+        insert into plugin_data(
+        <if test="jobId != null">job_id,</if>
+        <if test="pluginDataName != null and pluginDataName != ''">plugin_data_name,</if>
+        <if test="pluginKey != null and pluginKey != ''">plugin_key,</if>
+        <if test="json != null and json != ''">json,</if>
+        <if test="remark != null and remark != ''">remark,</if>
+        create_time
+        )values(
+        <if test="jobId != null">#{jobId},</if>
+        <if test="pluginDataName != null and pluginDataName != ''">#{pluginDataName},</if>
+        <if test="pluginKey != null and pluginKey != ''">#{pluginKey},</if>
+        <if test="json != null and json != ''">#{json},</if>
+        <if test="remark != null and remark != ''">#{remark},</if>
+        sysdate()
+        )
+    </insert>
+    <update id="updatePluginData" parameterType="com.sky.job.domain.PluginData">
+        update plugin_data
+        <set>
+            <if test="json != null and json != ''">json = #{json},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+    <update id="updatePluginDataByPlugin" parameterType="com.sky.job.domain.PluginData">
+        update plugin_data
+        <set>
+            <if test="json != null and json != ''">json = #{json},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where job_id = #{jobId} and plugin_data_name=#{pluginDataName} and plugin_key=#{pluginKey}
+    </update>
+    <delete id="deletePluginDataById" parameterType="Long">
+        delete from plugin_data where id = #{id}
+    </delete>
+</mapper>

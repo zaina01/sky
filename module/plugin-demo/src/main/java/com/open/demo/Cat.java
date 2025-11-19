@@ -13,6 +13,8 @@ public class Cat {
     @ColumnInfo("颜色")
     private String color;
 
+    public Cat() {}
+
     public Cat(Integer id,String name, int age, String color) {
         this.id = id;
         this.name = name;

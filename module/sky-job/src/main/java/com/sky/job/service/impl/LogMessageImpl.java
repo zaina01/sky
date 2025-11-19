@@ -3,12 +3,15 @@ package com.sky.job.service.impl;
 import com.sky.base.service.LogMessage;
 import com.sky.job.domain.JobLog;
 import com.sky.job.service.JobLogService;
-import org.springframework.util.StringUtils;
+import com.sky.job.utils.MessageNotifyUtils;
+
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class LogMessageImpl implements LogMessage {
-    private final StringBuilder sb = new StringBuilder();
-    private JobLog jobLog;
-    private JobLogService jobLogService;
+    private final StringBuffer sb = new StringBuffer();
+    private final JobLog jobLog;
+    private final JobLogService jobLogService;
 
     public LogMessageImpl(JobLogService jobLogService, JobLog jobLog) {
         this.jobLog = jobLog;
@@ -17,26 +20,44 @@ public class LogMessageImpl implements LogMessage {
 
     @Override
     public void print(String message, boolean isRefresh) {
-        if (!isRefresh && sb.length() < 300) return;
-        String jobMessage = jobLog.getJobMessage();
-        if (StringUtils.hasText(jobMessage)) {
-            jobLog.setJobMessage(jobLog.getJobMessage() + message);
-        } else {
-            jobLog.setJobMessage(message);
-
+        synchronized (this.jobLog) {
+            sb.append(message);
+            if (isRefresh || message.contains("\n")) {
+                jobLog.setJobMessage(sb.toString());
+                if (jobLog.getJobLogId() == null) {
+                    jobLogService.insertJobLog(jobLog);
+                } else {
+                    jobLogService.updateJobLog(jobLog);
+                }
+            }
         }
-        if (jobLog.getJobLogId()==null){
+    }
+
+    @Override
+    public void refresh() {
+        jobLog.setJobMessage(sb.toString());
+        if (jobLog.getJobLogId() == null) {
             jobLogService.insertJobLog(jobLog);
-        }else{
+        } else {
             jobLogService.updateJobLog(jobLog);
         }
-
     }
+
     @Override
     public void print(String message) {
         this.print(message, false);
     }
 
+    @Override
+    public void pushMessage(String title) {
+        this.pushMessage(title,sb.toString());
+    }
+
+    @Override
+    public void pushMessage(String title,String text) {
+        CompletableFuture<List<String>> listCompletableFuture = MessageNotifyUtils.sendAllMessageNotify(title, text);
+        listCompletableFuture.thenAccept(list -> list.forEach(this::println));
+    }
 }
 
 

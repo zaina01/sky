@@ -1,59 +1,65 @@
 package com.sky.job;
 
-import com.sky.job.domain.Job;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sky.job.domain.JobLog;
-import com.sky.job.service.JobLogService;
-import com.sky.job.service.JobService;
+import com.sky.job.domain.PluginData;
+import com.sky.job.service.PluginDataService;
 import org.junit.jupiter.api.Test;
-import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @SpringBootTest
 class JobApplicationTests {
+
     @Autowired
-    private JobService jobService;
-    @Autowired
-    private JobLogService jobLogService;
+    private PluginDataService pluginDataService;
+    private ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
-    void jobSelect(){
-        List<Job> jobs = jobService.selectJobList();
-        System.out.println(jobs);
-    }
-    @Test
-    void jobAdd() {
-//        Job job = new Job();
-//        job.setJobName("test");
-//        job.setJobStatus("0");
-//        job.setConcurrent("0");
-//        job.setCronExpression("*/5 * * * * ?");
-//        job.setMisfirePolicy("0");
-//        job.setRemark("备注");
-//        job.setInvokeTarget("com.xx.class");
-//        job.setCreateTime(LocalDateTime.now());
-//        job.setUpdateTime(LocalDateTime.now());
-//        job.setFilePath("1");
-//        int i = jobService.insertJob(job);
-//        System.out.println(i);
-        System.out.println("1");
-    }
-    @Test
-    void jobSelectById(){
-        Job job = jobService.selectJobById(1L);
-        System.out.println(job);
-    }
-    @Test
-    void jobLogAdd(){
-        JobLog jobLog=new JobLog();
-        jobLog.setJobId(1L);
-        jobLog.setJobName("test");
-        jobLog.setJobMessage("test");
-        jobLog.setStartTime(LocalDateTime.now());
-        jobLogService.insertJobLog(jobLog);
+    void add() throws JsonProcessingException {
+       PluginData pluginData = new PluginData();
+       pluginData.setJobId(1L);
+       pluginData.setPluginDataName("user");
+       pluginData.setPluginKey("小白");
+        JobLog  jobLog = new JobLog();
+        jobLog.setJobName("小白");
+        jobLog.setJobMessage("222");
+        String s = objectMapper.writeValueAsString(jobLog);
+
+        pluginData.setJson(s);
+
+        pluginDataService.insertPluginData(pluginData);
 
     }
+    @Test
+    void select() throws JsonProcessingException {
+        PluginData data = pluginDataService.selectPluginDataById(1L);
+        System.out.println(data);
+        String json = data.getJson();
+        JobLog jobLog = objectMapper.readValue(json, JobLog.class);
+        System.out.println(jobLog);
+    }
+    @Test
+    void selectAll() throws JsonProcessingException {
+        PluginData pluginData = new PluginData();
+        pluginData.setJobId(1L);
+        pluginData.setPluginDataName("user");
+        List<PluginData> pluginDataList = pluginDataService.selectPluginDataList(pluginData);
+        System.out.println(pluginDataList);
+
+        String collect = pluginDataList.stream().map(PluginData::getJson).collect(Collectors.joining(","));
+        System.out.println(collect);
+        collect="["+collect+"]";
+        System.out.println(collect);
+        List<JobLog> jobLogs = objectMapper.readValue(collect, new TypeReference<List<JobLog>>() {
+        });
+        System.out.println(jobLogs);
+
+    }
+
 }

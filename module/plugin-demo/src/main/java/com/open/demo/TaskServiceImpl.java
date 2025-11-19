@@ -1,43 +1,50 @@
 package com.open.demo;
 
 
-import com.sky.base.service.LogMessage;
-import com.sky.base.service.TaskService;
-import org.springframework.stereotype.Service;
+import com.sky.base.service.*;
 
 import java.util.List;
-@Service
-public class TaskServiceImpl implements TaskService<Cat,Integer> {
-    private ServiceImpl service;
-    public TaskServiceImpl(ServiceImpl service){
-        this.service=service;
-    }
+
+public class TaskServiceImpl implements TaskService<Cat> {
+    private PluginDataInteraction pluginDataInteraction;
+    private JsonConverter jsonConverter;
+
     @Override
     public void run(LogMessage logMessage) {
-        System.out.println(logMessage.toString());
-        logMessage.print("aaaaa");
-        System.out.println("toString===>");
-        logMessage.print("11111");
+        logMessage.print("demo");
+        logMessage.carryTimePrintln("demo");
+        logMessage.pushMessage("demo");
     }
 
     @Override
-    public List<Cat> getAccounts(LogMessage logMessage) {
-        System.out.println(logMessage.toString());
-        return service.getList();
+    public List<Cat> getAccounts() {
+        String list = pluginDataInteraction.selectAll("demo");
+        return jsonConverter.parseArray(list, Cat.class);
     }
 
     @Override
-    public Cat getAccount(Integer integer) {
-        return service.get(integer);
+    public Cat getAccount(String id) {
+        String demo = pluginDataInteraction.select("demo", id);
+        return jsonConverter.parseObject(demo, Cat.class);
     }
 
     @Override
     public boolean addAccount(Cat cat) {
-        return service.add();
+        Integer id = cat.getId();
+        String jsonString = jsonConverter.toJSONString(cat);
+        int i = pluginDataInteraction.insert("demo", String.valueOf(id), jsonString);
+        return i > 0;
     }
 
     @Override
-    public boolean deleteAccount(Integer integer) {
-        return service.add();
+    public boolean deleteAccount(String id) {
+        int demo = pluginDataInteraction.delete("demo", id);
+        return demo > 0;
+    }
+
+    @Override
+    public void setPluginContext(PluginContext pluginContext) {
+        this.pluginDataInteraction = pluginContext.getService(PluginDataInteraction.class);
+        this.jsonConverter = pluginContext.getService(JsonConverter.class);
     }
 }

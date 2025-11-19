@@ -1,6 +1,34 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+group = 'com.sky.base'
+version = '1.1.9'
 
-dependencies {
-    // 核心模块特有的依赖，例如Apache Commons Lang
+tasks.withType(GenerateMavenPom).configureEach {
+    notCompatibleWithConfigurationCache("Maven POM generation has known configuration cache issues")
+}
+
+tasks.register('sourcesJar', Jar) {
+    archiveClassifier = 'sources' // 这是关键，给JAR包加上分类器
+    from sourceSets.main.allSource // 包含所有源代码
+}
+
+publishing {
+    publications {
+        myLibrary(MavenPublication) {
+            groupId = "com.sky.base"
+            artifactId = "sky-base"
+            version = "1.1.9"
+            from components.java
+
+            artifact sourcesJar // 引用上面定义的 sourcesJar 任务
+        }
+    }
+
+    repositories {
+        mavenLocal()
+    }
 
 }
 

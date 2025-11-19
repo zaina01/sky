@@ -1,28 +1,30 @@
 plugins {
-    id 'org.springframework.boot' version '3.5.5'
-    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.springframework.boot'
 }
 
-bootJar {
-    // 直接依赖子模块二的编译输出
-    from(project(":sky-base").sourceSets.main.output) {
-        include("com/**")
-        into('/')
-    }
-}
-test {
-    enabled = false
-}
+//bootJar {
+//    // 直接依赖子模块二的编译输出
+//    from(project(":sky-base").sourceSets.main.output) {
+//        include("com/**")
+//        into('/')
+//    }
+//}
+//test {
+//    enabled = false
+//}
 dependencies {
-    compileOnly project(':sky-base')
-    testImplementation project(':sky-base')
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-cache'
-    runtimeOnly 'com.mysql:mysql-connector-j'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation project(':sky-base')
     implementation 'org.quartz-scheduler:quartz:2.5.0'
     implementation 'com.baomidou:mybatis-plus-spring-boot3-starter:3.5.12'
     implementation 'com.alibaba:druid-spring-boot-starter:1.2.25'
-    compileOnly("org.springframework.boot:spring-boot-loader")
+    implementation "com.github.pagehelper:pagehelper-spring-boot-starter:2.1.0"
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.2'
+    implementation 'com.open.request:open-request:1.0.6'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+
 }

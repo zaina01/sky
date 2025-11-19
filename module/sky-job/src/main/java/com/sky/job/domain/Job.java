@@ -43,6 +43,8 @@ public class Job {
     private LocalDateTime updateTime;
 
     private String remark;
+    private String version;
+    private String author;
 
     private String filePath;
 
@@ -134,6 +136,21 @@ public class Job {
         this.filePath = filePath;
     }
 
+    public String getVersion() {
+        return version;
+    }
+    public void setVersion(String version) {
+        this.version = version;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
     @Override
     public String toString() {
         return "Job{" +
@@ -147,6 +164,8 @@ public class Job {
                 ", createTime=" + createTime +
                 ", updateTime=" + updateTime +
                 ", remark='" + remark + '\'' +
+                ", version='" + version + '\'' +
+                ", author='" + author + '\'' +
                 ", filePath='" + filePath + '\'' +
                 '}';
     }

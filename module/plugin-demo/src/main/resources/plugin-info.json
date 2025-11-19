@@ -1,8 +1,7 @@
 {
-  "name": "my-awesome-plugin",
-  "version": "1.0.3",
+  "name": "my-plugin",
   "description": "这是一个示例插件",
-  "author": "开发者名称",
+  "author": "author",
   "taskClass": "com.open.demo.TaskServiceImpl",
   "cron":"10 * * * * ?"
 }

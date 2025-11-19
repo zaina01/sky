@@ -54,21 +54,23 @@ public class QuartzUtils {
     public static CronScheduleBuilder getCronScheduleBuilder(Job job) {
         CronScheduleBuilder cronScheduleBuilder = CronScheduleBuilder.cronSchedule(job.getCronExpression());
         String misfirePolicy = job.getMisfirePolicy();
-        switch (misfirePolicy) {
-            case "1":
+        return switch (misfirePolicy) {
+            case "1" -> {
                 //立即补所有遗漏触发
                 cronScheduleBuilder.withMisfireHandlingInstructionIgnoreMisfires();
-                return cronScheduleBuilder;
-            case "2":
+                yield cronScheduleBuilder;
+            }
+            case "2" -> {
                 //只补最近一次遗漏触发
                 cronScheduleBuilder.withMisfireHandlingInstructionFireAndProceed();
-                return cronScheduleBuilder;
-            case "3":
+                yield cronScheduleBuilder;
+            }
+            case "3" -> {
                 //完全跳过遗漏触发
                 cronScheduleBuilder.withMisfireHandlingInstructionDoNothing();
-                return cronScheduleBuilder;
-            default:
-                return cronScheduleBuilder;
-        }
+                yield cronScheduleBuilder;
+            }
+            default -> cronScheduleBuilder;
+        };
     }
 }

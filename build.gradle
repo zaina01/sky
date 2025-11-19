@@ -1,4 +1,16 @@
 // 1. 为所有子项目（不包括根项目本身）配置通用设置
+
+plugins {
+    // 在根项目应用 spring boot 插件和 dependency-management 插件，并指定版本
+    id 'org.springframework.boot' version '3.5.5' apply false // apply false 表示不在根项目本身应用，只提供给子项目
+    id 'io.spring.dependency-management' version '1.1.7' apply false
+}
+
+repositories {
+    mavenLocal() // 添加本地仓库支持
+    maven { url 'https://maven.aliyun.com/repository/public' }
+    mavenCentral()
+}
 subprojects { subproject ->
 
     // 应用Java插件（假设你的模块都是Java项目）
@@ -6,14 +18,16 @@ subprojects { subproject ->
     // 应用Maven发布插件，以便将库发布到仓库
     apply plugin: 'maven-publish'
 
+    apply plugin: 'io.spring.dependency-management'
+
     // 统一设置组和版本号
     group = 'com.sky'
     version = '1.0.0-SNAPSHOT'
 
     // 设置Java版本
     java {
-        sourceCompatibility = JavaVersion.VERSION_24
-        targetCompatibility = JavaVersion.VERSION_24
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 
     // 所有子项目都使用Maven中央仓库
@@ -23,6 +37,12 @@ subprojects { subproject ->
         mavenCentral()
     }
 
+    // 统一配置依赖管理
+    dependencyManagement {
+        imports {
+            mavenBom "org.springframework.boot:spring-boot-dependencies:3.5.5"
+        }
+    }
     // 所有子项目的通用依赖
     dependencies {
         // 统一测试框架版本

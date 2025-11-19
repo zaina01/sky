@@ -3,10 +3,10 @@ package com.sky.job.utils;
 import com.sky.base.service.LogMessage;
 import com.sky.base.service.TaskService;
 import com.sky.job.domain.Job;
+import com.sky.job.manager.PluginManager;
+import com.sky.job.plugin.PluginContainer;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.List;
+import java.util.Map;
 
 public class JobInvokeUtils {
 
@@ -14,15 +14,10 @@ public class JobInvokeUtils {
     public static void invoke(Job job, LogMessage logMessage) {
         String invokeTarget = job.getInvokeTarget();
         System.out.println(job.getInvokeTarget());
-        System.out.println(PluginUtils.getTaskServiceMap(job.getInvokeTarget()));
-        TaskService taskService = PluginUtils.getTaskServiceMap(invokeTarget);
-        System.out.println("invoke方法运行!!!!");
-        System.out.println("Thread.currentThread().getContextClassLoader()==>"+Thread.currentThread().getContextClassLoader());
-        System.out.println("TaskServiceImpl====>"+taskService.getClass().getClassLoader());
-        System.out.println("TaskService====>"+TaskService.class.getClassLoader());
-        System.out.println("logMessageImpl===>"+logMessage.getClass().getClassLoader());
-        System.out.println("logMessage===>"+LogMessage.class.getClassLoader());
-
-        System.out.println("invoke方法运行结束");
+        PluginManager pluginManager = SpringContextHolder.getBean(PluginManager.class);
+        Map<String, PluginContainer> plugins = pluginManager.getPlugins();
+        PluginContainer pluginContainer = plugins.get(invokeTarget);
+        TaskService<?> taskService = pluginContainer.getPlugin();
+        taskService.run(logMessage);
     }
 }

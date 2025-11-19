@@ -6,15 +6,15 @@ import com.sky.base.service.TaskService;
 
 import java.util.List;
 
-public class TaskInfo<T,K>{
+public class TaskInfo<T>{
     private List<Column> userColumns ;
     private List<Column> summaryColumns ;
-    private TaskService<T,K> taskService;
-    public TaskInfo(List<Column> userColumns,TaskService<T,K> taskService){
+    private TaskService<T> taskService;
+    public TaskInfo(List<Column> userColumns,TaskService<T> taskService){
         this.userColumns = userColumns;
         this.taskService = taskService;
     }
-    public  TaskInfo(List<Column> userColumns, List<Column> summaryColumns,TaskService<T,K> taskService){
+    public  TaskInfo(List<Column> userColumns, List<Column> summaryColumns,TaskService<T> taskService){
         this.userColumns = userColumns;
         this.summaryColumns = summaryColumns;
         this.taskService = taskService;
@@ -36,11 +36,11 @@ public class TaskInfo<T,K>{
         this.summaryColumns = summaryColumns;
     }
 
-    public TaskService<T, K> getTaskService() {
+    public TaskService<T> getTaskService() {
         return taskService;
     }
 
-    public void setTaskService(TaskService<T, K> taskService) {
+    public void setTaskService(TaskService<T> taskService) {
         this.taskService = taskService;
     }
 
