@@ -61,7 +61,7 @@ cd module/sky-job
 
 ```java
 public class Cat {
-    @ColumnInfo("姓名")
+    @ColumnInfo("昵称")
     private String name;
 
     @ColumnInfo("年龄")
@@ -77,17 +77,15 @@ public class Cat {
 ### 实现任务接口
 
 ```java
-@Service
-public class TaskServiceImpl implements TaskService<Cat, Integer> {
-    private ServiceImpl service;
-
-    public TaskServiceImpl(ServiceImpl service) {
-        this.service = service;
-    }
+public class TaskServiceImpl implements TaskService<Cat> {
+    private PluginDataInteraction pluginDataInteraction;
+    private JsonConverter jsonConverter;
 
     @Override
     public void run(LogMessage logMessage) {
-        // 执行任务逻辑
+        logMessage.print("demo");
+        logMessage.carryTimePrintln("demo");
+        logMessage.pushMessage("demo");
     }
 
     // 其他方法实现
@@ -104,4 +102,4 @@ public class TaskServiceImpl implements TaskService<Cat, Integer> {
 
 ## 许可证
 
-本项目采用 MIT 许可证。详情请查看 LICENSE 文件。
+本项目采用 AGPL-3.0 许可证。详情请查看 LICENSE 文件。
