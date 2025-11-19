@@ -4,7 +4,6 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.sky.job.domain.Job;
-import com.sky.job.domain.JobLog;
 import com.sky.job.domain.R;
 import com.sky.job.domain.unloadPluginResult;
 import com.sky.job.exception.ServiceException;

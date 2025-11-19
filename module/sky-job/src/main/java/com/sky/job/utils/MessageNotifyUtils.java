@@ -1,9 +1,8 @@
 package com.sky.job.utils;
 
 import com.open.request.json.Json;
-import com.sky.base.service.LogMessage;
-import com.sky.job.notify.service.MessageNotify;
 import com.sky.job.notify.domain.BaseResult;
+import com.sky.job.notify.service.MessageNotify;
 import com.sky.job.notify.service.MessageNotifyRegister;
 
 import java.util.ArrayList;
@@ -24,7 +23,7 @@ public class MessageNotifyUtils {
             futures.add(baseResultCompletableFuture);
         });
         CompletableFuture<Void> all  = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
-        CompletableFuture<List<String>> allResults = all.thenApply(v -> futures.stream().map(future->future.handle((result, throwable)->{
+        CompletableFuture<List<String>> allResults = all.thenApply(_ -> futures.stream().map(future->future.handle((result, throwable)->{
             String notifyName = notifyNamesList.removeFirst();
             if (throwable != null) {
                 // 异步任务执行过程中发生异常，返回一个表示失败的兜底结果

@@ -9,13 +9,11 @@ import com.sky.job.domain.R;
 import com.sky.job.notify.enums.NotifyEnum;
 import com.sky.job.notify.service.MessageNotifyRegister;
 import com.sky.job.service.NotifyService;
-import jdk.security.jarsigner.JarSigner;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;

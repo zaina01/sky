@@ -1,9 +1,7 @@
 package com.sky.job.service.impl;
 
-import com.open.request.json.Json;
 import com.sky.base.service.LogMessage;
 import com.sky.job.domain.JobLog;
-import com.sky.job.notify.domain.BaseResult;
 import com.sky.job.service.JobLogService;
 import com.sky.job.utils.MessageNotifyUtils;
 

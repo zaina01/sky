@@ -2,9 +2,8 @@ package com.sky.job.plugin;
 
 
 import com.open.request.json.Json;
-import com.sky.base.service.JsonConverter;
-import com.sky.base.service.TaskService;
 import com.sky.base.service.PluginContext;
+import com.sky.base.service.TaskService;
 
 import java.lang.ref.WeakReference;
 

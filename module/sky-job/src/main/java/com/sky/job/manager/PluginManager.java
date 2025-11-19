@@ -1,10 +1,6 @@
 package com.sky.job.manager;
 
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-import com.open.request.json.Json;
-import com.sky.base.service.JsonConverter;
 import com.sky.base.service.PluginContext;
 import com.sky.base.service.PluginDataInteraction;
 import com.sky.base.service.TaskService;
@@ -12,7 +8,6 @@ import com.sky.job.domain.Job;
 import com.sky.job.plugin.PluginClassloader;
 import com.sky.job.plugin.PluginContainer;
 import com.sky.job.service.PluginDataService;
-import com.sky.job.service.impl.JacksonConverter;
 import com.sky.job.service.impl.PluginDataInteractionImpl;
 import com.sky.job.utils.SpringContextHolder;
 import org.springframework.context.ApplicationContext;

@@ -1,7 +1,6 @@
 package com.sky.job.config;
 
 import com.sky.job.domain.Notify;
-import com.sky.job.notify.domain.WebHookConfig;
 import com.sky.job.notify.enums.NotifyEnum;
 import com.sky.job.notify.service.MessageNotifyRegister;
 import com.sky.job.service.NotifyService;
