@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'maven-publish'
 }
-group = 'com.sky.base'
+group = 'io.github.zaina01'
 version = '1.1.9'
 
 tasks.withType(GenerateMavenPom).configureEach {
@@ -17,7 +17,7 @@ tasks.register('sourcesJar', Jar) {
 publishing {
     publications {
         myLibrary(MavenPublication) {
-            groupId = "com.sky.base"
+            groupId = "io.github.zaina01"
             artifactId = "sky-base"
             version = "1.1.9"
             from components.java

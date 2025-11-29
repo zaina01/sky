@@ -12,7 +12,10 @@ public class Notify {
     private LocalDateTime updateTime;
 
     private String remark;
-
+    /**
+     * 状态 0未配置 1已启用 2未启用
+     */
+    private String status;
     public Long getId() {
         return id;
     }
@@ -61,6 +64,14 @@ public class Notify {
         this.remark = remark;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     @Override
     public String toString() {
         return "Notify{" +
@@ -70,6 +81,7 @@ public class Notify {
                 ", createTime=" + createTime +
                 ", updateTime=" + updateTime +
                 ", remark='" + remark + '\'' +
+                ", status='" + status + '\'' +
                 '}';
     }
 }

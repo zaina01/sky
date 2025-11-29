@@ -82,17 +82,5 @@ public class NotifyTests {
         Class<? extends MessageNotify> messageNotifyClass = NotifyEnum.PushPlus.getMessageNotifyClass();
         System.out.println(messageNotifyClass);
     }
-    @Test
-    void testKeySet(){
-        ConcurrentHashMap<String,Integer> concurrentHashMap = new ConcurrentHashMap<>();
-        concurrentHashMap.put("111",1);
-        concurrentHashMap.put("333",3);
-        concurrentHashMap.put("222",2);
-        concurrentHashMap.put("555",5);
-        concurrentHashMap.put("666",6);
-
-        System.out.println(concurrentHashMap.keys().toString());
-        System.out.println(concurrentHashMap.values());
-    }
 
 }

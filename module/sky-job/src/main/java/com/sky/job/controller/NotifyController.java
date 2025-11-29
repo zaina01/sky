@@ -53,6 +53,7 @@ public class NotifyController {
             return R.error("不能重复添加");
         }
         Notify notify = new Notify();
+        notify.setStatus("0");
         try {
             NotifyEnum notifyEnum = NotifyEnum.valueOf(notifyName);
             notify.setNotifyName(notifyEnum.name());
@@ -141,9 +142,33 @@ public class NotifyController {
             }
         }
         notify.setData(Json.toJSONString(o));
+        notify.setStatus("1");
         int i = notifyService.updateNotify(notify);
         messageNotifyRegister.removeMessageNotify(notifyName);
         messageNotifyRegister.registerMessageNotify(notifyName,NotifyEnum.valueOf(notifyName));
+        return i > 0 ? R.ok() : R.error();
+    }
+
+    @PutMapping("/status/{notifyId}")
+    public R updateStatus(@PathVariable Long notifyId) {
+        Notify notify = notifyService.selectNotifyById(notifyId);
+        if (notify == null) {
+            return R.error("未知错误");
+        }
+        String status = notify.getStatus();
+        if (!StringUtils.hasText(status)){
+         return R.error("状态异常");
+        }
+        if (status.equals("0")){
+            return R.error("需要配置后才可启用");
+        }
+        notify.setStatus(status.equals("1") ? "2" : "1");
+        String notifyName = notify.getNotifyName();
+        int i = notifyService.updateNotify(notify);
+        messageNotifyRegister.removeMessageNotify(notifyName);
+        if (notify.getStatus().equals("1")) {
+            messageNotifyRegister.registerMessageNotify(notifyName,NotifyEnum.valueOf(notifyName));
+        }
         return i > 0 ? R.ok() : R.error();
     }
 }

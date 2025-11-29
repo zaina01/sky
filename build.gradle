@@ -21,7 +21,7 @@ subprojects { subproject ->
     apply plugin: 'io.spring.dependency-management'
 
     // 统一设置组和版本号
-    group = 'com.sky'
+    group = 'io.github.zaina01'
     version = '1.0.0-SNAPSHOT'
 
     // 设置Java版本

@@ -5,10 +5,11 @@ plugins {
 
 //groupId = 'com.open.demo'
 //artifactId = 'open-demo' // 在这里指定自定义的artifactId
-version = '1.1.0'
+version = '1.1.1'
 dependencies {
     compileOnly project(':sky-base')
     testImplementation project(':sky-base')
+    compileOnly 'com.open.request:open-request:1.0.6'
 //    implementation 'org.springframework.boot:spring-boot-starter'
 
 }

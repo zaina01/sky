@@ -11,11 +11,12 @@
 
         <result property="createTime"     column="create_time"     />
         <result property="updateTime"     column="update_time"     />
+        <result property="status"     column="status"     />
         <result property="remark"         column="remark"          />
     </resultMap>
 
     <sql id="selectNotifyVo">
-        select id,notify_name,data,create_time,update_time,remark
+        select id,notify_name,data,create_time,update_time,status,remark
         from notify
     </sql>
 
@@ -43,12 +44,14 @@
         <if test="notifyName != null and notifyName != ''">notify_name,</if>
         <if test="data != null and data != ''">data,</if>
         <if test="remark != null and remark != ''">remark,</if>
+        <if test="status != null and status != ''">status,</if>
         create_time
         )values(
         <if test="id != null">#{id},</if>
         <if test="notifyName != null and notifyName != ''">#{notifyName},</if>
         <if test="data != null and data != ''">#{data},</if>
         <if test="remark != null and remark != ''">#{remark},</if>
+        <if test="status != null and status != ''">#{status},</if>
         sysdate()
         )
     </insert>
@@ -57,6 +60,7 @@
         <set>
             <if test="data != null and data != ''">data = #{data},</if>
             <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
             update_time = sysdate()
         </set>
         where id = #{id}
