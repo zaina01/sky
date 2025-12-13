@@ -1,6 +1,6 @@
 package com.sky.job.controller;
 
-import com.open.request.json.Json;
+import io.github.zaina01.request.json.Json;
 import com.sky.base.annotation.ColumnInfo;
 import com.sky.base.domain.Column;
 import com.sky.base.utils.ColumnUtil;

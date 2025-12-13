@@ -22,6 +22,8 @@ public interface TaskService<T> {
         return null;
     }
     void setPluginContext(PluginContext pluginContext);
+    default void before(){}
+    default void after(){}
     default void unloadPlugin(){}
 
 

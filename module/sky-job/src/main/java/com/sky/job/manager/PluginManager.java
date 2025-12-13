@@ -3,13 +3,13 @@ package com.sky.job.manager;
 
 import com.sky.base.service.PluginContext;
 import com.sky.base.service.PluginDataInteraction;
+import com.sky.base.service.PluginMethodRegistry;
 import com.sky.base.service.TaskService;
 import com.sky.job.domain.Job;
 import com.sky.job.plugin.PluginClassloader;
 import com.sky.job.plugin.PluginContainer;
 import com.sky.job.service.PluginDataService;
 import com.sky.job.service.impl.PluginDataInteractionImpl;
-import com.sky.job.utils.SpringContextHolder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.lang.NonNull;
@@ -28,6 +28,12 @@ public class PluginManager implements ApplicationContextAware {
     private ApplicationContext mainContext;
     private final Map<String, PluginContainer> plugins = new ConcurrentHashMap<>();
     private final Map<Class<?>, Object> sharedServices = new ConcurrentHashMap<>();
+
+    private final MethodRegistryImpl methodRegistry;
+
+    public PluginManager(MethodRegistryImpl methodRegistry) {
+        this.methodRegistry = methodRegistry;
+    }
 
     public Map<String, PluginContainer> getPlugins() {
         return plugins;
@@ -49,11 +55,13 @@ public class PluginManager implements ApplicationContextAware {
         if (plugins.containsKey(pluginMain)) {
             throw new IllegalStateException("Plugin already loaded: " + pluginMain);
         }
-        PluginDataService pluginDataService = SpringContextHolder.getBean(PluginDataService.class);
+        PluginDataService pluginDataService = mainContext.getBean(PluginDataService.class);
         PluginDataInteraction pluginDataInteraction = new PluginDataInteractionImpl(pluginDataService,job.getJobId());
         // 创建独立类加载器
         PluginContext defaultPluginContext = new DefaultPluginContext();
         defaultPluginContext.registerService(PluginDataInteraction.class, pluginDataInteraction);
+        PluginMethodRegistry pluginMethodRegistry =new PluginMethodRegistryImpl(methodRegistry, pluginMain);
+        defaultPluginContext.registerService(PluginMethodRegistry.class, pluginMethodRegistry);
 //        File jarFile = new File(jarPath);
 
         ClassLoader pluginClassLoader = new PluginClassloader(jarUrl, PluginManager.class.getClassLoader());
@@ -61,11 +69,13 @@ public class PluginManager implements ApplicationContextAware {
         try {
             PluginClass = pluginClassLoader.loadClass(pluginMain);
             TaskService<?> taskService = (TaskService<?>) PluginClass.getDeclaredConstructor().newInstance();
+            taskService.before();
             taskService.setPluginContext(defaultPluginContext);
             Type[] genericInterfaces = taskService.getClass().getGenericInterfaces();
             ParameterizedType parameterizedType = (ParameterizedType) genericInterfaces[0];
             Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
             Class<?> dataType=(Class<?>) actualTypeArguments[0];
+            taskService.after();
             // 保存插件引用
             plugins.put(pluginMain, new PluginContainer(taskService, pluginClassLoader,defaultPluginContext,dataType));
         } catch (Exception e) {

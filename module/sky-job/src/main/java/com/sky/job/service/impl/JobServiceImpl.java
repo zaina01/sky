@@ -1,7 +1,7 @@
 package com.sky.job.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.open.request.json.Json;
+import io.github.zaina01.request.json.Json;
 import com.sky.job.domain.Job;
 import com.sky.job.domain.PluginInfo;
 import com.sky.job.domain.unloadPluginResult;
@@ -19,6 +19,7 @@ import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -40,8 +41,9 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
     private final JobMapper jobMapper;
     private final Scheduler scheduler;
     private final PluginManager pluginManager;
-    private static final String PLUGIN_INFO_PATH = "plugin-info.json";
-    private static final String UPLOAD_DIR = "D:\\Files\\plugins";
+    private final String PLUGIN_INFO_PATH = "plugin-info.json";
+    @Value("${upload.dir}")
+    private String UPLOAD_DIR;
 
     JobServiceImpl(JobMapper jobMapper, @Autowired Scheduler scheduler, @Autowired PluginManager pluginManager) {
         this.jobMapper = jobMapper;

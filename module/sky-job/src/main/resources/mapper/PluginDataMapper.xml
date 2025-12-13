@@ -30,6 +30,7 @@
                 and plugin_data_name = #{pluginDataName}
             </if>
         </where>
+        order by create_time
     </select>
     <select id="selectPluginDataById" parameterType="Long" resultMap="BaseResultMap">
         <include refid="selectJobVo"/>

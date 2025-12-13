@@ -1,9 +1,10 @@
 package com.sky.job.plugin;
 
 
-import com.open.request.json.Json;
 import com.sky.base.service.PluginContext;
+import com.sky.base.service.PluginMethodRegistry;
 import com.sky.base.service.TaskService;
+import io.github.zaina01.request.json.Json;
 
 import java.lang.ref.WeakReference;
 
@@ -41,6 +42,7 @@ public class PluginContainer {
         Json.clearCaches();
         this.plugin.unloadPlugin();
         this.plugin = null;
+        this.pluginContext.getService(PluginMethodRegistry.class).unregisterMethod();
         this.pluginContext = null;
     }
 }

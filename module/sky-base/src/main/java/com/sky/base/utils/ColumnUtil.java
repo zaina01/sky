@@ -5,6 +5,8 @@ package com.sky.base.utils;
 import com.sky.base.annotation.ColumnInfo;
 import com.sky.base.domain.Column;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,5 +29,17 @@ public class ColumnUtil {
             columns.add(column);
         }
         return columns;
+    }
+    public static MethodHandle getPrimaryKeyMethod(Class<?> clazz) throws IllegalAccessException, NoSuchFieldException {
+        MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(clazz,MethodHandles.lookup());
+        Field[] declaredFields = clazz.getDeclaredFields();
+        for (Field declaredField : declaredFields) {
+            if (!declaredField.isAnnotationPresent(ColumnInfo.class)) continue;
+            ColumnInfo columnInfo = declaredField.getAnnotation(ColumnInfo.class);
+            if (columnInfo.primaryKey()){
+                return lookup.findGetter(clazz,declaredField.getName(),declaredField.getType());
+            }
+        }
+        throw new IllegalArgumentException(clazz+"未指定primaryKey");
     }
 }

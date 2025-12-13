@@ -1,8 +1,8 @@
 package com.sky.job.notify.service;
 
-import com.open.request.Configuration;
-import com.open.request.annotation.Request;
-import com.open.request.json.Json;
+import io.github.zaina01.request.Configuration;
+import io.github.zaina01.request.annotation.Request;
+import io.github.zaina01.request.json.Json;
 import com.sky.job.domain.Notify;
 import com.sky.job.exception.ServiceException;
 import com.sky.job.notify.enums.NotifyEnum;

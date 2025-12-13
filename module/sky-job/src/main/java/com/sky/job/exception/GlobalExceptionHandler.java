@@ -1,10 +1,16 @@
 package com.sky.job.exception;
 
 import com.sky.job.domain.R;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -13,7 +19,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.nio.file.AccessDeniedException;
+
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -32,13 +38,13 @@ public class GlobalExceptionHandler {
         log.error("请求地址'{}',发生系统异常.", requestURI, e);
         return R.error("网络繁忙");
     }
-    @ExceptionHandler(AccessDeniedException.class)
-    public R handleAccessDeniedException(AccessDeniedException e, HttpServletRequest request)
-    {
-        String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',权限校验失败'{}'", requestURI, e.getMessage());
-        return R.error(403, "没有权限，请联系管理员授权");
-    }
+//    @ExceptionHandler(AccessDeniedException.class)
+//    public R handleAccessDeniedException(AccessDeniedException e, HttpServletRequest request)
+//    {
+//        String requestURI = request.getRequestURI();
+//        log.error("请求地址'{}',权限校验失败'{}'", requestURI, e.getMessage());
+//        return R.error(403, "没有权限，请联系管理员授权");
+//    }
     @ExceptionHandler(ServiceException.class)
     public R handleServiceException(ServiceException e, HttpServletRequest request)
     {
@@ -97,11 +103,42 @@ public class GlobalExceptionHandler {
      * 自定义验证异常
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public Object handleMethodArgumentNotValidException(MethodArgumentNotValidException e)
+    public R handleMethodArgumentNotValidException(MethodArgumentNotValidException e)
     {
         log.error(e.getMessage(), e);
         String message = e.getBindingResult().getAllErrors().stream().map(DefaultMessageSourceResolvable::getDefaultMessage).collect(Collectors.joining(","));
         return R.error(message);
     }
 
+
+    @ExceptionHandler(AuthenticationException.class)
+    public R handleAuthenticationException(AuthenticationException ex,HttpServletResponse response) {
+        log.error(ex.getMessage(),ex);
+        return R.error(HttpStatus.UNAUTHORIZED.value(),"认证失败");
+
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public R handleAccessDeniedException(AccessDeniedException e,HttpServletRequest request ) {
+        String requestURI = request.getRequestURI();
+        log.error("请求地址'{}',权限校验失败'{}'", requestURI, e.getMessage());
+        return R.error(HttpStatus.FORBIDDEN.value(),"权限不足");
+
+    }
+
+
+    @ExceptionHandler(ExpiredJwtException.class)
+    public R handleExpiredJwtException(ExpiredJwtException e,HttpServletResponse response) {
+        log.error("Jwt过期{}", e.getMessage(), e);
+        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        return R.error(HttpStatus.UNAUTHORIZED.value(),"请重新登录");
+
+    }
+    @ExceptionHandler(JwtException.class)
+    public R handleJwtException(JwtException e, HttpServletResponse response) {
+        log.error("Jwt解析失败{}", e.getMessage(), e);
+        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        return R.error(HttpStatus.UNAUTHORIZED.value(),"请重新登录");
+
+    }
 }

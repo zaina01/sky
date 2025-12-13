@@ -40,7 +40,7 @@ subprojects { subproject ->
     // 统一配置依赖管理
     dependencyManagement {
         imports {
-            mavenBom "org.springframework.boot:spring-boot-dependencies:3.5.5"
+            mavenBom "org.springframework.boot:spring-boot-dependencies:3.5.7"
         }
     }
     // 所有子项目的通用依赖

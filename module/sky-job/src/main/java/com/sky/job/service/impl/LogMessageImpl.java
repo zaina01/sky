@@ -4,43 +4,63 @@ import com.sky.base.service.LogMessage;
 import com.sky.job.domain.JobLog;
 import com.sky.job.service.JobLogService;
 import com.sky.job.utils.MessageNotifyUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 public class LogMessageImpl implements LogMessage {
-    private final StringBuffer sb = new StringBuffer();
+    private static final Logger log = LoggerFactory.getLogger(LogMessageImpl.class);
+    private final StringBuilder sb = new StringBuilder();
     private final JobLog jobLog;
     private final JobLogService jobLogService;
+    private final Lock lock = new ReentrantLock();
+    private final List<CompletableFuture<Void>> futures = new ArrayList<>();
 
     public LogMessageImpl(JobLogService jobLogService, JobLog jobLog) {
         this.jobLog = jobLog;
+        this.jobLog.setStartTime(LocalDateTime.now());
         this.jobLogService = jobLogService;
+        jobLogService.insertJobLog(jobLog);
     }
 
     @Override
     public void print(String message, boolean isRefresh) {
-        synchronized (this.jobLog) {
+        lock.lock();
+        try {
             sb.append(message);
-            if (isRefresh || message.contains("\n")) {
-                jobLog.setJobMessage(sb.toString());
-                if (jobLog.getJobLogId() == null) {
-                    jobLogService.insertJobLog(jobLog);
-                } else {
-                    jobLogService.updateJobLog(jobLog);
-                }
-            }
+        } finally {
+            lock.unlock();
+        }
+        if (isRefresh || message.contains("\n")) {
+            refresh();
         }
     }
 
     @Override
     public void refresh() {
-        jobLog.setJobMessage(sb.toString());
-        if (jobLog.getJobLogId() == null) {
-            jobLogService.insertJobLog(jobLog);
-        } else {
+        try {
+            lock.lock();
+            jobLog.setJobMessage(sb.toString());
             jobLogService.updateJobLog(jobLog);
+
+        } finally {
+            lock.unlock();
         }
+    }
+
+    @Override
+    public void carryTimePrintAsync(String message) {
+        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
+            this.carryTimePrint(message);
+        }, virtualThreadExecutor);
+        futures.add(voidCompletableFuture);
+//        log.info("数量为{}",futures.size());
     }
 
     @Override
@@ -49,14 +69,70 @@ public class LogMessageImpl implements LogMessage {
     }
 
     @Override
+    public void printAsync(String message) {
+        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
+            print(message, false);
+        }, virtualThreadExecutor);
+        futures.add(voidCompletableFuture);
+    }
+
+
+    @Override
     public void pushMessage(String title) {
-        this.pushMessage(title,sb.toString());
+        this.pushMessage(title, sb.toString());
     }
 
     @Override
-    public void pushMessage(String title,String text) {
+    public void pushMessage(String title, String text) {
         CompletableFuture<List<String>> listCompletableFuture = MessageNotifyUtils.sendAllMessageNotify(title, text);
         listCompletableFuture.thenAccept(list -> list.forEach(this::println));
+    }
+
+    @Override
+    public void end() {
+//        log.info("执行end");
+        // 等待当前所有异步任务
+        if (!futures.isEmpty()) {
+//            log.info("数量为{}",futures.size());
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+            futures.clear();
+        }
+        lock.lock();
+        try {
+            // 在锁内设置状态、停止时间，并等待异步任务
+            jobLog.setStatus("0");
+            jobLog.setStopTime(LocalDateTime.now());
+            // 更新数据库
+            jobLog.setJobMessage(sb.toString());
+//            log.info("更新前{}",jobLog.toString());
+            jobLogService.updateJobLog(jobLog);
+//            log.info("更新后{}",jobLog.toString());
+
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public void exceptionEnd(String message) {
+        // 等待当前所有异步任务
+        if (!futures.isEmpty()) {
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+            futures.clear();
+        }
+        lock.lock();
+        try {
+            // 在锁内设置状态、停止时间，并等待异步任务
+            jobLog.setStatus("1");
+            jobLog.setStopTime(LocalDateTime.now());
+            sb.append(message);
+            // 更新数据库
+            jobLog.setJobMessage(sb.toString());
+            jobLogService.updateJobLog(jobLog);
+
+        } finally {
+            lock.unlock();
+        }
     }
 }
 

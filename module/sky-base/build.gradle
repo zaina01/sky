@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 group = 'io.github.zaina01'
-version = '1.1.9'
+version = '1.2.3'
 
 tasks.withType(GenerateMavenPom).configureEach {
     notCompatibleWithConfigurationCache("Maven POM generation has known configuration cache issues")
@@ -19,7 +19,7 @@ publishing {
         myLibrary(MavenPublication) {
             groupId = "io.github.zaina01"
             artifactId = "sky-base"
-            version = "1.1.9"
+            version = "1.2.3"
             from components.java
 
             artifact sourcesJar // 引用上面定义的 sourcesJar 任务

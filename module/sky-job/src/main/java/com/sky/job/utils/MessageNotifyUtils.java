@@ -1,6 +1,6 @@
 package com.sky.job.utils;
 
-import com.open.request.json.Json;
+import io.github.zaina01.request.json.Json;
 import com.sky.job.notify.domain.BaseResult;
 import com.sky.job.notify.service.MessageNotify;
 import com.sky.job.notify.service.MessageNotifyRegister;

@@ -24,7 +24,6 @@ mybatis-plus:
     db-config:
       id-type: auto
 
-
 pagehelper:
   helper-dialect: mysql       # 数据库方言（mysql/oracle/postgresql等）
   reasonable: true            # 分页参数合理化（pageNum<=0时视为第1页）
@@ -35,3 +34,12 @@ pagehelper:
 #    org.springframework: DEBUG
 #    com.baomidou.mybatisplus: DEBUG
 #    org.mybatis: DEBUG
+upload:
+  dir: "D:/Files/plugins"
+#  dir: "/app/plugins"
+jwt:
+  secret: "cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=VGhpc0lzTXlDdXN0b21TZWNyZXRLZXkwMTIzNDU2Nzg="
+  expiration: 86400  # 24小时
+server:
+  servlet:
+    context-path: "/api"

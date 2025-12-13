@@ -48,6 +48,8 @@ public class Job {
 
     private String filePath;
 
+    private String executedStatus;
+
     public Long getJobId() {
         return jobId;
     }
@@ -151,6 +153,14 @@ public class Job {
         this.author = author;
     }
 
+    public String getExecutedStatus() {
+        return executedStatus;
+    }
+
+    public void setExecutedStatus(String executedStatus) {
+        this.executedStatus = executedStatus;
+    }
+
     @Override
     public String toString() {
         return "Job{" +
@@ -167,6 +177,7 @@ public class Job {
                 ", version='" + version + '\'' +
                 ", author='" + author + '\'' +
                 ", filePath='" + filePath + '\'' +
+                ", executedStatus='" + executedStatus + '\'' +
                 '}';
     }
 }

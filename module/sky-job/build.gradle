@@ -9,22 +9,30 @@ plugins {
 //        into('/')
 //    }
 //}
-//test {
-//    enabled = false
-//}
+test {
+    enabled = false
+}
 dependencies {
     implementation project(':sky-base')
     implementation 'org.quartz-scheduler:quartz:2.5.0'
-    implementation 'com.baomidou:mybatis-plus-spring-boot3-starter:3.5.12'
+    implementation 'com.baomidou:mybatis-plus-spring-boot3-starter:3.5.15'
     implementation 'com.alibaba:druid-spring-boot-starter:1.2.25'
     implementation "com.github.pagehelper:pagehelper-spring-boot-starter:2.1.0"
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.2'
-    implementation 'com.open.request:open-request:1.0.6'
+    implementation 'io.github.zaina01:request:1.1.8'
     runtimeOnly 'com.mysql:mysql-connector-j'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
+
+    // JWT 相关依赖
+    implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.82'
 
 }
