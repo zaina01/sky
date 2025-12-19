@@ -1,5 +1,6 @@
 package com.sky.job.utils;
 
+import com.sky.base.constant.Scope;
 import com.sky.base.service.LogMessage;
 import org.quartz.Job;
 import org.quartz.JobExecutionContext;
@@ -15,11 +16,12 @@ public abstract class AbstractQuartzJob implements Job {
         com.sky.job.domain.Job job = (com.sky.job.domain.Job) o;
         LogMessage logMessage = (LogMessage) context.getMergedJobDataMap().get("logMessage");
 //        try {
-            startExecution(context, job, logMessage);
+        ScopedValue.where(Scope.CURRENT_LOG_MESSAGE,logMessage).run(()->startExecution(context, job));
+
 //        }catch (Exception e){
 //            log.error("AbstractQuartzJob.execute异常{}",e.getMessage());
 //            throw  new RuntimeException(e);
 //        }
     }
-    protected abstract void startExecution(JobExecutionContext context, com.sky.job.domain.Job job,LogMessage logMessage);
+    protected abstract void startExecution(JobExecutionContext context, com.sky.job.domain.Job job);
 }

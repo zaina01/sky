@@ -1,8 +1,13 @@
 package com.open.demo;
 
 
-import com.open.request.json.Json;
-import com.sky.base.service.*;
+
+import com.sky.base.constant.Scope;
+import com.sky.base.service.LogMessage;
+import com.sky.base.service.PluginContext;
+import com.sky.base.service.PluginDataInteraction;
+import com.sky.base.service.TaskService;
+import io.github.zaina01.request.json.Json;
 
 import java.util.List;
 
@@ -10,7 +15,8 @@ public class TaskServiceImpl implements TaskService<Cat> {
     private PluginDataInteraction pluginDataInteraction;
 
     @Override
-    public void run(LogMessage logMessage) {
+    public void run() {
+        LogMessage logMessage = Scope.CURRENT_LOG_MESSAGE.get();
         logMessage.print("demo");
         logMessage.carryTimePrintln("demo");
         logMessage.pushMessage("demo");

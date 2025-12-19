@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 group = 'io.github.zaina01'
-version = '1.2.3'
+version = '1.2.5'
 
 tasks.withType(GenerateMavenPom).configureEach {
     notCompatibleWithConfigurationCache("Maven POM generation has known configuration cache issues")

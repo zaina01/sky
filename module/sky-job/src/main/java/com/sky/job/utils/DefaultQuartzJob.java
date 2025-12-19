@@ -6,7 +6,7 @@ import org.quartz.JobExecutionContext;
 
 public class DefaultQuartzJob extends AbstractQuartzJob{
     @Override
-    protected void startExecution(JobExecutionContext context, Job job, LogMessage logMessage) {
-        JobInvokeUtils.invoke(job,logMessage);
+    protected void startExecution(JobExecutionContext context, Job job) {
+        JobInvokeUtils.invoke(job);
     }
 }

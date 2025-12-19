@@ -4,7 +4,7 @@ package com.sky.base.service;
 import java.util.List;
 
 public interface TaskService<T> {
-    void run(LogMessage logMessage);
+    void run();
 
     List<T> getAccounts();
 
