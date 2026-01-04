@@ -1,10 +1,10 @@
 package com.sky.job.domain;
 
-public class R {
+public class R<T> {
     private Integer code;
     private String msg;
-    private Object data;
-    private R(Integer code, String msg, Object data) {
+    private T data;
+    private R(Integer code, String msg, T data) {
         this.code = code;
         this.msg = msg;
         this.data = data;
@@ -24,36 +24,36 @@ public class R {
         this.msg = msg;
     }
 
-    public Object getData() {
+    public T getData() {
         return data;
     }
 
-    public void setData(Object data) {
+    public void setData(T data) {
         this.data = data;
     }
 
-    public static R ok() {
+    public static R<?> ok() {
         return R.ok("操作成功");
     }
-    public static R ok(String msg) {
+    public static R<?> ok(String msg) {
         return R.ok(msg,null);
     }
-    public static R ok(Object data) {
+    public static <T> R<T> ok(T data) {
         return R.ok( "操作成功", data);
     }
-    public static R ok(String msg,Object data) {
-        return new R(200, msg, data);
+    public static <T> R<T> ok(String msg,T data) {
+        return new R<>(200, msg, data);
     }
-    public static R error() {
+    public static R<?> error() {
         return R.error("操作失败");
     }
-    public static R error(String msg) {
+    public static R<?> error(String msg) {
         return R.error( msg, null);
     }
-    public static R error(int code, String msg) {
-        return new R(code, msg, null);
+    public static R<?> error(int code, String msg) {
+        return new R<>(code, msg, null);
     }
-    public static R error(String msg,Object data) {
-        return new R(500, msg, data);
+    public static <T> R<T> error(String msg,T data) {
+        return new R<>(500, msg, data);
     }
 }

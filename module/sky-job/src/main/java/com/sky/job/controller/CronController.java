@@ -15,12 +15,12 @@ import java.util.List;
 public class CronController {
 
     @GetMapping("/isValid")
-    public R  isValid( String cron){
+    public R<?>  isValid( String cron){
         CronUtils.parse(cron);
         return R.ok();
     }
     @GetMapping("/nextExecutions/{count}")
-    public R getNextExecutions(@PathVariable Integer count,String cron){
+    public R<?> getNextExecutions(@PathVariable Integer count,String cron){
         if (count>6) count=6;
         try {
             List<LocalDateTime> nextExecutions = CronUtils.getNextExecutions(cron, count);

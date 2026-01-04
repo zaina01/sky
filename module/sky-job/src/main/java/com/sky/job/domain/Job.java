@@ -50,6 +50,8 @@ public class Job {
 
     private String executedStatus;
 
+    private Long pluginLoaderId;
+
     public Long getJobId() {
         return jobId;
     }
@@ -161,6 +163,14 @@ public class Job {
         this.executedStatus = executedStatus;
     }
 
+    public Long getPluginLoaderId() {
+        return pluginLoaderId;
+    }
+    public void setPluginLoaderId(Long pluginLoaderId) {
+        this.pluginLoaderId = pluginLoaderId;
+    }
+
+
     @Override
     public String toString() {
         return "Job{" +
@@ -178,6 +188,7 @@ public class Job {
                 ", author='" + author + '\'' +
                 ", filePath='" + filePath + '\'' +
                 ", executedStatus='" + executedStatus + '\'' +
+                ", pluginLoaderId='" + pluginLoaderId + '\'' +
                 '}';
     }
 }

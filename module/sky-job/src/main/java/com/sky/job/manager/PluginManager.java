@@ -10,6 +10,8 @@ import com.sky.job.plugin.PluginClassloader;
 import com.sky.job.plugin.PluginContainer;
 import com.sky.job.service.PluginDataService;
 import com.sky.job.service.impl.PluginDataInteractionImpl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.lang.NonNull;
@@ -28,7 +30,7 @@ public class PluginManager implements ApplicationContextAware {
     private ApplicationContext mainContext;
     private final Map<String, PluginContainer> plugins = new ConcurrentHashMap<>();
     private final Map<Class<?>, Object> sharedServices = new ConcurrentHashMap<>();
-
+    private final Logger logger = LoggerFactory.getLogger(PluginManager.class);
     private final MethodRegistryImpl methodRegistry;
 
     public PluginManager(MethodRegistryImpl methodRegistry) {
@@ -50,7 +52,7 @@ public class PluginManager implements ApplicationContextAware {
     }
 
     // 加载插件
-    public synchronized void loadPlugin(Job job, URL jarUrl){
+    public synchronized void loadPlugin(Job job, URL jarUrl,ClassLoader loader){
         String pluginMain=job.getInvokeTarget();
         if (plugins.containsKey(pluginMain)) {
             throw new IllegalStateException("Plugin already loaded: " + pluginMain);
@@ -64,7 +66,7 @@ public class PluginManager implements ApplicationContextAware {
         defaultPluginContext.registerService(PluginMethodRegistry.class, pluginMethodRegistry);
 //        File jarFile = new File(jarPath);
 
-        ClassLoader pluginClassLoader = new PluginClassloader(jarUrl, PluginManager.class.getClassLoader());
+        ClassLoader pluginClassLoader = new PluginClassloader(jarUrl, loader);
         Class<?> PluginClass = null;
         try {
             PluginClass = pluginClassLoader.loadClass(pluginMain);
@@ -107,7 +109,7 @@ public class PluginManager implements ApplicationContextAware {
                 System.gc();
                 Thread.sleep(500);
                 if (container.getClassLoader() == null) {
-                    System.out.println("类加载器已被GC回收，其所加载的类可能已被卸载。");
+                    logger.info("类加载器已被GC回收，其所加载的类可能已被卸载。");
                     return true;
                 }
                 return false;

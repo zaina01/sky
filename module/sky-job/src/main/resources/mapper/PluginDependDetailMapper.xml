@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace属性需要替换为您的实际Mapper接口全限定名 -->
+<mapper namespace="com.sky.job.mapper.PluginDependDetailMapper">
+
+    <!-- 定义结果映射（可选，如果属性名与字段名完全一致或符合驼峰映射可省略） -->
+    <resultMap id="BaseResultMap" type="com.sky.job.domain.PluginDependDetail">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="group_id" property="groupId" jdbcType="VARCHAR"/>
+        <result column="artifact_id" property="artifactId" jdbcType="VARCHAR"/>
+        <result column="version" property="version" jdbcType="VARCHAR"/>
+        <result column="extension" property="extension" jdbcType="VARCHAR"/>
+        <result column="depend_id" property="dependId" jdbcType="BIGINT"/>
+        <result column="file_path" property="filePath" jdbcType="VARCHAR"/>
+        <result column="delete_flag" property="deleteFlag" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="selectPluginDependDetailVo">
+        select id,group_id,artifact_id,version,extension,depend_id,file_path,delete_flag,create_time,update_time
+        from plugin_depend_detail
+    </sql>
+
+    <!-- 插入操作 -->
+    <insert id="insertPluginDependDetail" parameterType="com.sky.job.domain.PluginDependDetail" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO plugin_depend_detail(
+        <if test="groupId != null and groupId != ''">group_id,</if>
+        <if test="artifactId != null and artifactId != ''">artifact_id,</if>
+        <if test="version != null and version != ''">version,</if>
+        <if test="extension != null and extension != ''">extension,</if>
+        <if test="dependId != null and dependId != ''">depend_id,</if>
+        <if test="filePath != null and filePath != ''">file_path,</if>
+        create_time
+        )VALUES(
+        <if test="groupId != null and groupId != '' ">#{groupId},</if>
+        <if test="artifactId != null and artifactId != ''">#{artifactId},</if>
+        <if test="version != null and version != ''">#{version},</if>
+        <if test="extension != null and extension != ''">#{extension},</if>
+        <if test="dependId != null and dependId != ''">#{dependId},</if>
+        <if test="filePath != null and filePath != ''">#{filePath},</if>
+        sysdate()
+        )
+    </insert>
+
+    <insert id="batchInsertPluginDependDetail" parameterType="java.util.List">
+        INSERT INTO plugin_depend_detail(
+        group_id,
+        artifact_id,
+        version,
+        extension,
+        file_path,
+        depend_id,
+        create_time
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.groupId},
+            #{item.artifactId},
+            #{item.version},
+            #{item.extension},
+            #{item.filePath},
+            #{item.dependId},
+            sysdate()
+            )
+        </foreach>
+    </insert>
+
+    <update id="updatePluginDependDetailById" parameterType="com.sky.job.domain.PluginDependDetail">
+        update plugin_depend_detail
+        <set>
+            <if test="deleteFlag != null and deleteFlag != ''">delete_flag = #{deleteFlag},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 根据主键ID删除 -->
+    <delete id="deletePluginDependDetailById" parameterType="java.lang.Long">
+        DELETE FROM plugin_depend_detail WHERE id = #{id}
+    </delete>
+    <!-- 根据主键ID删除 -->
+    <delete id="clearDeleteFlagPluginDependDetail">
+        DELETE FROM plugin_depend_detail WHERE delete_flag = '1'
+    </delete>
+
+    <!-- 根据主键ID列表批量删除 -->
+    <delete id="deletePluginDependDetailByIds" parameterType="java.util.List">
+        DELETE FROM plugin_depend_detail
+        WHERE id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <!-- 根据主键ID查询 -->
+    <select id="selectPluginDependDetailById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        <include refid="selectPluginDependDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectPluginDependDetails" resultMap="BaseResultMap" parameterType="com.sky.job.domain.PluginDependDetail">
+        <include refid="selectPluginDependDetailVo"/>
+        <where>
+            <if test="groupId != null and groupId != ''">
+                and group_id =#{groupId}
+            </if>
+            <if test="artifactId != null and artifactId != ''">
+                and artifact_id =#{artifactId}
+            </if>
+            <if test="version != null and version != ''">
+                and version =#{version}
+            </if>
+            <if test="dependId != null">
+                and depend_id=#{dependId}
+            </if>
+            <if test="deleteFlag != null and deleteFlag !='' ">
+                and delete_flag=#{deleteFlag}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPluginDependDetailByDependIds" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        <include refid="selectPluginDependDetailVo"/>
+        where depend_id in
+        <foreach collection="list" item="dependId" open="(" separator="," close=")">
+            #{dependId}
+        </foreach>
+    </select>
+
+    <select id="selectPluginDependDetailNoDeleteByDependIds" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        <include refid="selectPluginDependDetailVo"/>
+        where depend_id in
+        <foreach collection="list" item="dependId" open="(" separator="," close=")">
+            #{dependId}
+        </foreach>
+        and delete_flag = '0'
+    </select>
+
+    <select id="selectCountByDependId" resultType="int" parameterType="long">
+        select count(*) from plugin_depend_detail where depend_id=#{dependId}
+    </select>
+
+    <update id="updatePluginDependDetailByDependId" parameterType="long">
+        update plugin_depend_detail
+        <set>
+            delete_flag = '1',
+            update_time = sysdate()
+        </set>
+        where depend_id=#{dependId}
+    </update>
+
+    <delete id="deletePluginDependDetailByDependId" parameterType="long">
+        DELETE FROM plugin_depend_detail WHERE depend_id = #{dependId}
+    </delete>
+
+</mapper>

@@ -1,6 +1,6 @@
 package com.sky.job.domain;
 
-public class unloadPluginResult {
+public class UnloadPluginResult {
     private String type;
     private boolean result;
 

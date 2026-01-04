@@ -24,14 +24,14 @@ public class JobLogController {
 
 
     @GetMapping()
-    public R selectJobLogList(Long jobId, Integer pageNum, Integer pageSize) {
+    public R<?> selectJobLogList(Long jobId, Integer pageNum, Integer pageSize) {
         try (Page<JobLog> _ = PageHelper.startPage(pageNum, pageSize)) {
             List<JobLog> jobLogs = jobLogService.selectJobLogByJobId(jobId);
             return R.ok(new PageInfo<>(jobLogs));
         }
     }
     @GetMapping("/{jobLogId}")
-    public R selectJobLogById(@PathVariable Long jobLogId) {
+    public R<?> selectJobLogById(@PathVariable Long jobLogId) {
         JobLog jobLog = jobLogService.selectJobLogById(jobLogId);
         return R.ok(jobLog);
     }

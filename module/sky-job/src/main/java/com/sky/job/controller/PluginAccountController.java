@@ -9,7 +9,7 @@ import com.sky.job.service.PluginAccountService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping(value = "/account",produces={"application/json"})
+@RequestMapping(value = "/plugin/account",produces={"application/json"})
 public class PluginAccountController {
     private final PluginAccountService pluginAccountService;
     private final JobService jobService;
@@ -54,7 +54,7 @@ public class PluginAccountController {
         return pluginAccountService.updateAccount(job,formData);
     }
     @GetMapping("/column/{jobId}")
-    public R getAccountColumn(@PathVariable Long jobId){
+    public R<?> getAccountColumn(@PathVariable Long jobId){
         Job job = jobService.selectJobById(jobId);
         if (job == null) throw new ServiceException("未知的任务id");
         return pluginAccountService.getAccountColumn(job);

@@ -33,7 +33,7 @@ public class NotifyController {
     }
 
     @GetMapping("/services")
-    public R selectNotifyServices() {
+    public R<?> selectNotifyServices() {
         List<String> notifyNames = Arrays.stream(NotifyEnum.values()).map(NotifyEnum::name).toList();
 
 //        Set<String> registerNotifyNames = messageNotifyRegister.getNotifyNames();
@@ -43,12 +43,12 @@ public class NotifyController {
         return R.ok(list);
     }
     @GetMapping
-    public R selectNotifyList() {
+    public R<?> selectNotifyList() {
         List<Notify> notifies = notifyService.selectNotifyList(new Notify());
         return R.ok(notifies);
     }
     @PostMapping("/{notifyName}")
-    public R addNotify(@PathVariable String notifyName) {
+    public R<?> addNotify(@PathVariable String notifyName) {
         if (notifyService.selectNotifyByName(notifyName) != null) {
             return R.error("不能重复添加");
         }
@@ -65,7 +65,7 @@ public class NotifyController {
     }
 
     @DeleteMapping("{notifyId}")
-    public R removeNotify(@PathVariable Long notifyId) {
+    public R<?> removeNotify(@PathVariable Long notifyId) {
         Notify notify = notifyService.selectNotifyById(notifyId);
         if (notify == null) {
             return R.error("未知错误");
@@ -78,7 +78,7 @@ public class NotifyController {
         return R.error();
     }
     @GetMapping("/data/{notifyId}")
-    public R getNotifyData(@PathVariable Long notifyId) {
+    public R<?> getNotifyData(@PathVariable Long notifyId) {
         Notify notify = notifyService.selectNotifyById(notifyId);
         if (notify == null) {
             return R.error("未知错误");
@@ -99,7 +99,7 @@ public class NotifyController {
         }
     }
     @GetMapping("/dataColumn/{notifyId}")
-    public R getNotifyDataColumn(@PathVariable Long notifyId) {
+    public R<?> getNotifyDataColumn(@PathVariable Long notifyId) {
         Notify notify = notifyService.selectNotifyById(notifyId);
         if (notify == null) {
             return R.error("未知错误");
@@ -111,7 +111,7 @@ public class NotifyController {
         return R.ok(columns);
     }
     @PutMapping("{notifyId}")
-    public R updateNotifyData(@PathVariable Long notifyId, @RequestBody String data) throws Throwable {
+    public R<?> updateNotifyData(@PathVariable Long notifyId, @RequestBody String data) throws Throwable {
         if (!StringUtils.hasText(data)) {
             return R.error("数据未知错误");
         }
@@ -150,7 +150,7 @@ public class NotifyController {
     }
 
     @PutMapping("/status/{notifyId}")
-    public R updateStatus(@PathVariable Long notifyId) {
+    public R<?> updateStatus(@PathVariable Long notifyId) {
         Notify notify = notifyService.selectNotifyById(notifyId);
         if (notify == null) {
             return R.error("未知错误");

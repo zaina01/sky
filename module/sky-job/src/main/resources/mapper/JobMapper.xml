@@ -19,10 +19,11 @@
         <result property="version"         column="version"          />
         <result property="author"         column="author"          />
         <result property="executedStatus"         column="executed_status"          />
+        <result property="pluginLoaderId"         column="plugin_loader_id"          />
     </resultMap>
 
     <sql id="selectJobVo">
-        select job_id,job_name,cron_expression,job_status,misfire_policy,concurrent,invoke_target,create_time,update_time,remark,file_path,version,author,executed_status
+        select job_id,job_name,cron_expression,job_status,misfire_policy,concurrent,invoke_target,create_time,update_time,remark,file_path,version,author,executed_status,plugin_loader_id
         from job
     </sql>
     
@@ -34,6 +35,9 @@
                 </if>
                 <if test="jobStatus != null and jobStatus != ''">
                     and job_status = #{jobStatus}
+                </if>
+                <if test="pluginLoaderId != null and pluginLoaderId != ''">
+                    and plugin_loader_id = #{pluginLoaderId}
                 </if>
             </where>
     </select>
@@ -55,6 +59,7 @@
         <if test="filePath != null and filePath != ''">file_path,</if>
         <if test="version != null and version != ''">version,</if>
         <if test="author != null and author != ''">author,</if>
+        <if test="pluginLoaderId != null">plugin_loader_id,</if>
         executed_status,
         create_time
         )values(
@@ -69,6 +74,7 @@
         <if test="filePath != null and filePath != ''">#{filePath},</if>
         <if test="version != null and version != ''">#{version},</if>
         <if test="author != null and author != ''">#{author},</if>
+        <if test="pluginLoaderId != null">#{pluginLoaderId},</if>
         "0",
         sysdate()
         )
@@ -87,16 +93,22 @@
             <if test="version != null and version != ''">version = #{version},</if>
             <if test="author != null and author != ''">author = #{author},</if>
             <if test="executedStatus != null and executedStatus != ''">executed_status = #{executedStatus},</if>
+            <if test="pluginLoaderId != null ">plugin_loader_id = #{pluginLoaderId},</if>
             update_time = sysdate()
         </set>
         where job_id = #{jobId}
     </update>
-    <delete id="deleteJobById" parameterType="Long">
+    <delete id="deleteJobById" parameterType="long">
         delete from job where job_id = #{jobId}
     </delete>
 
     <select id="selectJobByInvokeTarget" parameterType="string" resultMap="BaseResultMap">
         <include refid="selectJobVo"/>
         where invoke_target = #{invokeTarget}
+    </select>
+
+
+    <select id="selectCountJobByLoaderId" parameterType="long" resultType="int">
+        select count(*) from job where plugin_loader_id=#{pluginLoaderId}
     </select>
 </mapper>

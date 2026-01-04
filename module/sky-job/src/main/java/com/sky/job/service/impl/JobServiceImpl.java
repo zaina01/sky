@@ -1,12 +1,12 @@
 package com.sky.job.service.impl;
 
+import com.sky.job.domain.*;
+import com.sky.job.plugin.PluginLibLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import io.github.zaina01.request.json.Json;
-import com.sky.job.domain.Job;
-import com.sky.job.domain.PluginInfo;
-import com.sky.job.domain.unloadPluginResult;
-import com.sky.job.domain.R;
 import com.sky.job.exception.ServiceException;
+import com.sky.job.manager.PluginLoaderManager;
 import com.sky.job.manager.PluginManager;
 import com.sky.job.mapper.JobMapper;
 import com.sky.job.plugin.LibDetails;
@@ -14,11 +14,11 @@ import com.sky.job.service.JobService;
 import com.sky.job.utils.CronUtils;
 import com.sky.job.utils.JarFileSystemReader;
 import com.sky.job.utils.QuartzUtils;
+import io.github.zaina01.request.json.Json;
 import org.quartz.JobDataMap;
 import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,11 +44,14 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
     private final String PLUGIN_INFO_PATH = "plugin-info.json";
     @Value("${upload.dir}")
     private String UPLOAD_DIR;
+    private final PluginLoaderManager pluginLoaderManager;
+    private final static Logger log = LoggerFactory.getLogger(JobServiceImpl.class);
 
-    JobServiceImpl(JobMapper jobMapper, @Autowired Scheduler scheduler, @Autowired PluginManager pluginManager) {
+    JobServiceImpl(JobMapper jobMapper, Scheduler scheduler, PluginManager pluginManager, PluginLoaderManager pluginLoaderManager) {
         this.jobMapper = jobMapper;
         this.scheduler = scheduler;
         this.pluginManager = pluginManager;
+        this.pluginLoaderManager = pluginLoaderManager;
     }
 
     @Override
@@ -98,6 +101,11 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
     }
 
     @Override
+    public int selectCountJobByLoaderId(Long pluginLoaderId) {
+        return jobMapper.selectCountJobByLoaderId(pluginLoaderId);
+    }
+
+    @Override
     public Job selectJobByInvokeTarget(String invokeTarget) {
         return jobMapper.selectJobByInvokeTarget(invokeTarget);
     }
@@ -124,127 +132,159 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
         return i;
     }
 
-    @Transactional
-    @Override
-    public unloadPluginResult updatePluginJar(MultipartFile file, Path path, LibDetails libDetails) throws Exception {
-        unloadPluginResult unloadPluginResult = null;
+    private Optional<Path> findOldVersion(Path path){
+        try (Stream<Path> list = Files.list(path)) {
+            return list.filter(Files::isDirectory).max(Comparator.comparing(item -> item.getFileName().toString(), String::compareTo));
+        }catch (IOException e){
+            return Optional.empty();
+        }
+    }
+
+    private void compareVersion(Path oldVersion, String newVersion) {
+        String OldVersion = oldVersion.getFileName().toString();
+        int compare = OldVersion.compareTo(newVersion);
+        if (compare ==0) throw new ServiceException("更新失败,新版本不能和旧版相同!");
+        if (compare > 0) throw new ServiceException("不能降级安装");
+    }
+
+    private Path findOldJarFile(Path path) throws IOException {
+        try (Stream<Path> list = Files.list(path)) {
+            return list.filter(item -> !Files.isDirectory(item)).findAny().orElseThrow(() -> new ServiceException("查找旧版本文件出错"));
+        }
+    }
+
+    private PluginInfo getTempPluginInfo(MultipartFile file) throws IOException {
         Path tempFile = Files.createTempFile("upload_", ".tmp");//创建临时目录
         file.transferTo(tempFile);  //写入临时文件
-        String s = JarFileSystemReader.readJsonFromJar(tempFile, PLUGIN_INFO_PATH);
+        PluginInfo pluginInfo = this.getPluginInfo(tempFile);
         boolean deleteIfExists = Files.deleteIfExists(tempFile);//删除临时文件
-        System.out.println("删除临时文件:" + deleteIfExists);
+        log.info("删除临时文件:{}", deleteIfExists);
+        return pluginInfo;
+    }
 
-        Path versionPath = path.resolve(libDetails.getLibVersion());
-//        ObjectMapper mapper = new ObjectMapper();
-//        PluginInfo pluginInfo = mapper.readValue(s, PluginInfo.class);
-//        String old = JarFileSystemReader.readJsonFromJar(path, PLUGIN_INFO_PATH);
-//        PluginInfo oldPluginInfo = mapper.readValue(old, PluginInfo.class);
-//        if (pluginInfo.getVersion().compareTo(oldPluginInfo.getVersion())<1) throw new ServiceException("不能重复安装或降级安装!");
-//        if (!pluginInfo.getTaskClass().equals(oldPluginInfo.getTaskClass())) throw new ServiceException("新老版本不兼容 请卸载后重新安装!");
-        try (Stream<Path> list = Files.list(path)) {
-            Optional<Path> max = list.filter(Files::isDirectory)
-                    .max(Comparator.comparing(item -> item.getFileName().toString(), String::compareTo));
-            if (max.isPresent()) {
-                Path oldPath = max.get();
-                String OldVersion = oldPath.getFileName().toString();
-                if (OldVersion.compareTo(libDetails.getLibVersion()) > -1)
-                    throw new ServiceException("不能重复安装或降级安装!");
-                Stream<Path> list1 = Files.list(oldPath);
-                Optional<Path> oldFile = list1.filter(item -> !Files.isDirectory(item)).findAny();
-                list1.close();
-                if (oldFile.isEmpty()) throw new ServiceException("查找旧版本文件出错");
-                Path oldFilePath = oldFile.get();
-                String jsonFromJar = JarFileSystemReader.readJsonFromJar(oldFilePath, PLUGIN_INFO_PATH);
-                PluginInfo oldPluginInfo = Json.parseObject(jsonFromJar, PluginInfo.class);
-                Job job = jobMapper.selectJobByInvokeTarget(oldPluginInfo.getTaskClass());
-                boolean unloaded = this.unloadPluginJar(job, oldFilePath);
-                unloadPluginResult=new unloadPluginResult();
-                unloadPluginResult.setType("卸载");
-                unloadPluginResult.setResult(unloaded);
-                if (!Files.exists(versionPath)) Files.createDirectories(versionPath);
-                Path filePath = versionPath.resolve(file.getOriginalFilename());
-                Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-                PluginInfo pluginInfo = Json.parseObject(s, PluginInfo.class);
-                job.setInvokeTarget(pluginInfo.getTaskClass());
-                job.setJobName(pluginInfo.getName());
-                job.setFilePath(filePath.toString());
-                job.setVersion(libDetails.getLibVersion());
-                job.setAuthor(pluginInfo.getAuthor());
-                job.setRemark(pluginInfo.getDescription());
-                jobMapper.updateJob(job);
-                this.loadPluginJar(job, filePath);
-                QuartzUtils.createQuartzJob(scheduler, job);
-            } else {
-                Job job = new Job();
-                try {
-                    if (!Files.exists(versionPath)) {
-                        Files.createDirectories(versionPath);
-                    }
-                    Path filePath = versionPath.resolve(file.getOriginalFilename());
-                    Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-                    PluginInfo pluginInfo = Json.parseObject(s, PluginInfo.class);
-                    job.setJobName(pluginInfo.getName());
-                    job.setJobStatus("0");
-                    job.setInvokeTarget(pluginInfo.getTaskClass());
-                    job.setMisfirePolicy("0");
-                    job.setCronExpression(StringUtils.hasText(pluginInfo.getCron()) ? pluginInfo.getCron() : "10 10 10 * * *");
-                    job.setConcurrent("1");
-                    job.setFilePath(filePath.toString());
-                    job.setVersion(libDetails.getLibVersion());
-                    job.setAuthor(pluginInfo.getAuthor());
-                    job.setRemark(pluginInfo.getDescription());
-                    boolean valid = CronUtils.isValid(job.getCronExpression());
-                    if (!valid) throw new ServiceException("cron表达式校验失败");
-                    int i = jobMapper.insertJob(job);
-                    this.loadPluginJar(job, filePath);
-                    QuartzUtils.createQuartzJob(scheduler, job);
-                } catch (Exception e) {
-                    log.error(e.getMessage(), e);
-                    boolean unloaded = this.unloadPluginJar(job, versionPath.resolve(file.getOriginalFilename()));
-                    throw new RuntimeException(e.getMessage()+"类卸载"+(unloaded? "可能成功" :"可能失败"));
-                }
-            }
+    private LibDetails getLibDetails(MultipartFile file){
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.endsWith(".jar")) {
+            throw new ServiceException("需要上传jar包");
         }
+        return PluginLibLoader.getLibNameAndVersion(originalFilename);
+    }
+    @Transactional
+    @Override
+    public UnloadPluginResult updatePluginJar(JarFileUploadRequest jarFileUploadRequest) throws Exception {
+        MultipartFile file = jarFileUploadRequest.getFile();
+        Long pluginLoaderId = jarFileUploadRequest.getPluginLoaderId();
+        LibDetails libDetails = this.getLibDetails(file);
+        ClassLoader loader = pluginLoaderManager.getLoader(pluginLoaderId);
+        if (loader == null) throw new ServiceException("未获取到类加载器");
+        String version = libDetails.getLibVersion();
+        Path path = this.resolve(libDetails.getLibName());
+        Optional<Path> oldVersion = this.findOldVersion(path);
+        Path oldVersionPath = oldVersion.orElseThrow(() -> new ServiceException("查找旧版本目录出错"));
+        this.compareVersion(oldVersionPath, version);
+        Path oldJarFile = this.findOldJarFile(oldVersionPath);
+        PluginInfo oldPluginInfo = this.getPluginInfo(oldJarFile);
+
+        PluginInfo pluginInfo = this.getTempPluginInfo(file);
+
+        Job job = jobMapper.selectJobByInvokeTarget(oldPluginInfo.getTaskClass());
+        boolean unloaded = this.unloadPluginJar(job, oldJarFile);
+        UnloadPluginResult unloadPluginResult = new UnloadPluginResult();
+        unloadPluginResult.setType("卸载");
+        unloadPluginResult.setResult(unloaded);
+
+        Path newJarFile = path.resolve(version,file.getOriginalFilename());
+        this.saveFile(file, newJarFile);
+        this.buildUpdateJob(job, pluginInfo, newJarFile.toString(), version, pluginLoaderId);
+        jobMapper.updateJob(job);
+        try {
+            this.loadPluginJarAndCreateQuartzJob(job, newJarFile, loader);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            boolean unloadPluginJar = this.unloadPluginJar(job, path);
+            throw new RuntimeException(e.getMessage() + "类卸载" + (unloadPluginJar ? "可能成功" : "可能失败"));
+        }
+        //拼接路径
         return unloadPluginResult;
     }
 
     @Transactional
     @Override
-    public boolean installPluginJar(MultipartFile file, Path path, String version) {
+    public boolean installPluginJar(JarFileUploadRequest jarFileUploadRequest) throws IOException {
+        MultipartFile file = jarFileUploadRequest.getFile();
+        Long pluginLoaderId = jarFileUploadRequest.getPluginLoaderId();
+        LibDetails libDetails = this.getLibDetails(file);
+        String version = libDetails.getLibVersion();
+        Path path = this.resolve(libDetails.getLibName());
+        Optional<Path> oldVersion = this.findOldVersion(path);
+        if (oldVersion.isPresent()){
+            throw new ServiceException("不能重复安装");
+        }
         Job job = new Job();
+        ClassLoader loader = pluginLoaderManager.getLoader(pluginLoaderId);
+        if (loader == null) throw new ServiceException("未获取到类加载器");
+        Path jarFile = path.resolve(version,file.getOriginalFilename());
+        this.saveFile(file, jarFile);
+        PluginInfo pluginInfo = this.getPluginInfo(jarFile);
+
+        this.buildInstallJob(job, pluginInfo, jarFile.toString(), version, pluginLoaderId);
+        boolean valid = CronUtils.isValid(job.getCronExpression());
+        if (!valid) throw new ServiceException("cron表达式校验失败");
+        int i = jobMapper.insertJob(job);
         try {
-            if (!Files.exists(path)) {
-                Files.createDirectories(path);
-            }
-            Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
-            String s = JarFileSystemReader.readJsonFromJar(path, PLUGIN_INFO_PATH);
-            PluginInfo pluginInfo = Json.parseObject(s, PluginInfo.class);
-            job.setJobName(pluginInfo.getName());
-            job.setJobStatus("0");
-            job.setInvokeTarget(pluginInfo.getTaskClass());
-            job.setMisfirePolicy("0");
-            job.setCronExpression(StringUtils.hasText(pluginInfo.getCron()) ? pluginInfo.getCron() : "10 10 10 * * *");
-            job.setConcurrent("1");
-            job.setFilePath(path.toString());
-            job.setVersion(version);
-            job.setAuthor(pluginInfo.getAuthor());
-            job.setRemark(pluginInfo.getDescription());
-            boolean valid = CronUtils.isValid(job.getCronExpression());
-            if (!valid) throw new ServiceException("cron表达式校验失败");
-            int i = jobMapper.insertJob(job);
-            this.loadPluginJar(job, path);
-            QuartzUtils.createQuartzJob(scheduler, job);
+            this.loadPluginJarAndCreateQuartzJob(job, jarFile, loader);
             return i > 0;
         } catch (Exception e) {
             log.error(e.getMessage(), e);
-            boolean unloaded = this.unloadPluginJar(job, path);
-            throw new RuntimeException(e.getMessage()+"类卸载"+(unloaded? "可能成功" :"可能失败"));
+            boolean unloaded = this.unloadPluginJar(job, jarFile);
+            throw new RuntimeException(e.getMessage() + "类卸载" + (unloaded ? "可能成功" : "可能失败"));
         }
     }
 
+    private void loadPluginJarAndCreateQuartzJob(Job job, Path path, ClassLoader loader) throws Exception {
+        this.loadPluginJar(job, path, loader);
+        QuartzUtils.createQuartzJob(scheduler, job);
+    }
+
+    private void buildInstallJob(Job job, PluginInfo pluginInfo, String filePath, String version, Long pluginLoaderId) {
+        job.setJobName(pluginInfo.getName());
+        job.setJobStatus("0");
+        job.setInvokeTarget(pluginInfo.getTaskClass());
+        job.setMisfirePolicy("0");
+        job.setCronExpression(StringUtils.hasText(pluginInfo.getCron()) ? pluginInfo.getCron() : "10 10 10 * * *");
+        job.setConcurrent("1");
+        job.setFilePath(filePath);
+        job.setVersion(version);
+        job.setAuthor(pluginInfo.getAuthor());
+        job.setRemark(pluginInfo.getDescription());
+        job.setPluginLoaderId(pluginLoaderId);
+    }
+
+    private void buildUpdateJob(Job job, PluginInfo pluginInfo, String filePath, String version, Long pluginLoaderId) {
+        job.setInvokeTarget(pluginInfo.getTaskClass());
+        job.setJobName(pluginInfo.getName());
+        job.setFilePath(filePath);
+        job.setVersion(version);
+        job.setAuthor(pluginInfo.getAuthor());
+        job.setRemark(pluginInfo.getDescription());
+        job.setPluginLoaderId(pluginLoaderId);
+    }
+
+    private PluginInfo getPluginInfo(Path path) throws IOException {
+        String s = JarFileSystemReader.readJsonFromJar(path, PLUGIN_INFO_PATH);
+        return Json.parseObject(s, PluginInfo.class);
+    }
+
+    private void saveFile(MultipartFile file, Path path) throws IOException {
+        if (!Files.exists(path)) {
+            Files.createDirectories(path);
+        }
+        Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
+    }
+
     @Override
-    public void loadPluginJar(Job job, Path path) throws Exception {
-        pluginManager.loadPlugin(job, path.toUri().toURL());
+    public void loadPluginJar(Job job, Path path, ClassLoader loader) throws Exception {
+        pluginManager.loadPlugin(job, path.toUri().toURL(), loader);
     }
 
     @Override

@@ -31,7 +31,7 @@ public class UserController {
     @Autowired
     private UserService  userService;
     @PostMapping("/login")
-    public R login(@RequestBody User user){
+    public R<?> login(@RequestBody User user){
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(user.getUsername(), user.getPassword())
         );
@@ -46,7 +46,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public R register(@RequestBody User user){
+    public R<?> register(@RequestBody User user){
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         int i = userService.insertUser(user);

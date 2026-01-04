@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.job.mapper.PluginLoaderMapper">
+
+    <!-- 基础结果映射（不包含children） -->
+    <resultMap id="baseResultMap" type="com.sky.job.domain.PluginLoader">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="description" column="description"/>
+        <result property="remoteRepositoryAddress" column="remote_repository_address"/>
+    </resultMap>
+
+<!--     递归查询结果映射-->
+    <resultMap id="recursiveResultMap" type="com.sky.job.domain.PluginLoader" extends="baseResultMap">
+        <result property="level" column="level"/>
+        <result property="fullPath" column="full_path"/>
+    </resultMap>
+
+    <!-- 1. 使用递归查询所有节点 -->
+    <select id="findAllWithRecursive" resultMap="recursiveResultMap">
+        WITH RECURSIVE plugin_tree AS (
+            -- 基础查询：顶级节点
+            SELECT
+                id,
+                name,
+                parent_id,
+                create_time,
+                update_time,
+                description,
+                remote_repository_address,
+                0 AS level,
+                CAST(name AS CHAR(255)) AS full_path
+            FROM plugin_loader
+            WHERE parent_id =0
+
+            UNION ALL
+
+            -- 递归查询：子节点
+            SELECT
+                p.id,
+                p.name,
+                p.parent_id,
+                p.create_time,
+                p.update_time,
+                p.description,
+                p.remote_repository_address,
+                pt.level + 1 AS level,
+                CONCAT(pt.full_path, ' > ', p.name) AS full_path
+            FROM plugin_loader p
+                     INNER JOIN plugin_tree pt ON p.parent_id = pt.id
+        )
+        SELECT
+            id,
+            name,
+            parent_id,
+            create_time,
+            update_time,
+            description,
+            remote_repository_address,
+            level,
+            full_path
+        FROM plugin_tree
+        ORDER BY full_path
+    </select>
+
+    <!-- 2. 查询指定节点的子树 -->
+    <select id="findSubTree" resultMap="recursiveResultMap" parameterType="long">
+        WITH RECURSIVE sub_tree AS (
+            -- 从指定节点开始
+            SELECT
+                id,
+                name,
+                parent_id,
+                create_time,
+                update_time,
+                description,
+                remote_repository_address,
+                0 AS level,
+                CAST(name AS CHAR(255)) AS full_path
+            FROM plugin_loader
+            WHERE id = #{rootId}
+
+            UNION ALL
+
+            -- 递归查询子节点
+            SELECT
+                p.id,
+                p.name,
+                p.parent_id,
+                p.create_time,
+                p.update_time,
+                p.description,
+                p.remote_repository_address,
+                st.level + 1 AS level,
+                CONCAT(st.full_path, ' > ', p.name) AS full_path
+            FROM plugin_loader p
+                     INNER JOIN sub_tree st ON p.parent_id = st.id
+        )
+        SELECT
+            id,
+            name,
+            parent_id,
+            create_time,
+            update_time,
+            description,
+            remote_repository_address,
+            level,
+            full_path
+        FROM sub_tree
+        ORDER BY level, id
+    </select>
+
+    <!-- 3. 查询指定深度的树 -->
+    <select id="findTreeWithDepth" resultMap="recursiveResultMap" parameterType="integer">
+        WITH RECURSIVE plugin_tree AS (
+            SELECT
+                id,
+                name,
+                parent_id,
+                create_time,
+                update_time,
+                description,
+                remote_repository_address,
+                0 AS level,
+                CAST(name AS CHAR(255)) AS full_path
+            FROM plugin_loader
+            WHERE parent_id =0
+
+            UNION ALL
+
+            SELECT
+                p.id,
+                p.name,
+                p.parent_id,
+                p.create_time,
+                p.update_time,
+                p.description,
+                p.remote_repository_address,
+                pt.level + 1 AS level,
+                CONCAT(pt.full_path, ' > ', p.name) AS full_path
+            FROM plugin_loader p
+                     INNER JOIN plugin_tree pt ON p.parent_id = pt.id
+            WHERE pt.level &lt; #{maxDepth} - 1
+        )
+        SELECT
+            id,
+            name,
+            parent_id,
+            create_time,
+            update_time,
+            description,
+            remote_repository_address,
+            level,
+            full_path
+        FROM plugin_tree
+        ORDER BY full_path
+    </select>
+
+    <select id="findParentAndSubTree" parameterType="long" resultMap="baseResultMap">
+        WITH RECURSIVE full_tree AS (
+            -- 基础查询：从目标节点开始
+            SELECT
+                id,
+                name,
+                parent_id,
+                create_time,
+                update_time,
+                description,
+                remote_repository_address,
+                0 as direction  -- 0: 当前节点, 1: 向上查询父级, -1: 向下查询子级
+            FROM plugin_loader
+            WHERE id = #{nodeId}
+
+            UNION ALL
+
+            -- 递归向上查询父级
+            SELECT
+                p.id,
+                p.name,
+                p.parent_id,
+                p.create_time,
+                p.update_time,
+                p.description,
+                p.remote_repository_address,
+                -1 as direction
+            FROM plugin_loader p
+                     INNER JOIN full_tree ft ON ft.parent_id = p.id
+            WHERE ft.direction IN (0, -1)  -- 只从当前节点向上查询
+
+            UNION ALL
+
+            -- 递归向下查询子级
+            SELECT
+                c.id,
+                c.name,
+                c.parent_id,
+                c.create_time,
+                c.update_time,
+                c.description,
+                c.remote_repository_address,
+                1 as direction
+            FROM plugin_loader c
+                     INNER JOIN full_tree ft ON c.parent_id = ft.id
+            WHERE ft.direction IN (0, 1)  -- 只从当前节点向下查询
+        )
+        SELECT DISTINCT
+            id,
+            name,
+            parent_id,
+            create_time,
+            update_time,
+            description,
+            remote_repository_address
+        FROM full_tree
+        ORDER BY id
+    </select>
+    <!-- 4. 查询所有基础信息 -->
+    <select id="findAll" resultMap="baseResultMap">
+        SELECT
+            id,
+            name,
+            parent_id,
+            create_time,
+            update_time,
+            description,
+            remote_repository_address
+        FROM plugin_loader
+        ORDER BY parent_id, parent_id, id
+    </select>
+
+    <!-- 5. 查询顶级节点 -->
+    <select id="findRootNodes" resultMap="baseResultMap">
+        SELECT
+            id,
+            name,
+            parent_id,
+            create_time,
+            update_time,
+            description,
+            remote_repository_address
+        FROM plugin_loader
+        WHERE parent_id =0
+    </select>
+
+    <!-- 6. 查询子节点 -->
+    <select id="findChildren" resultMap="baseResultMap">
+        SELECT
+            id,
+            name,
+            parent_id,
+            create_time,
+            update_time,
+            description,
+            remote_repository_address
+        FROM plugin_loader
+        WHERE parent_id = #{parentId}
+        ORDER BY id
+    </select>
+
+    <insert id="insertPluginLoader" parameterType="com.sky.job.domain.PluginLoader" useGeneratedKeys="true" keyProperty="id">
+        insert into plugin_loader(
+        <if test="name != null and name != ''">name,</if>
+        <if test="description != null and description != ''">description,</if>
+        <if test="remoteRepositoryAddress != null and remoteRepositoryAddress != ''">remote_repository_address,</if>
+        <if test="parentId != null ">parent_id,</if>
+        create_time
+        )values(
+        <if test="name != null and name != ''">#{name},</if>
+        <if test="description != null and description != ''">#{description},</if>
+        <if test="remoteRepositoryAddress != null and remoteRepositoryAddress != ''">#{remoteRepositoryAddress},</if>
+        <if test="parentId != null">#{parentId},</if>
+        sysdate()
+        )
+    </insert>
+
+    <update id="updatePluginLoader" parameterType="com.sky.job.domain.PluginLoader">
+        update plugin_loader
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="remoteRepositoryAddress != null and remoteRepositoryAddress != ''">remote_repository_address = #{remoteRepositoryAddress},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePluginLoader" parameterType="Long">
+        delete from plugin_loader where id = #{id}
+    </delete>
+
+    <select id="selectPluginLoaderById" parameterType="long" resultMap="baseResultMap">
+        SELECT
+            id,
+            name,
+            parent_id,
+            create_time,
+            update_time,
+            description,
+            remote_repository_address
+        FROM plugin_loader
+        where id=#{id}
+    </select>
+    <select id="findChildrenCount" parameterType="long" resultType="int">
+        select count(*) from plugin_loader WHERE parent_id = #{parentId}
+    </select>
+    <select id="selectPluginLoaderCount" resultType="int">
+        select count(*) from plugin_loader
+    </select>
+</mapper>

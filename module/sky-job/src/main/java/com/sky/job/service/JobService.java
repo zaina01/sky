@@ -1,12 +1,11 @@
 package com.sky.job.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sky.job.domain.JarFileUploadRequest;
 import com.sky.job.domain.Job;
-import com.sky.job.domain.unloadPluginResult;
 import com.sky.job.domain.R;
-import com.sky.job.plugin.LibDetails;
+import com.sky.job.domain.UnloadPluginResult;
 import org.quartz.SchedulerException;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -52,6 +51,8 @@ public interface JobService extends IService<Job> {
      */
     R deleteJobById(Long id) throws Exception;
 
+    int selectCountJobByLoaderId(Long pluginLoaderId);
+
     Job selectJobByInvokeTarget(String invokeTarget);
 
     /**
@@ -74,15 +75,15 @@ public interface JobService extends IService<Job> {
     /**
      * 更新插件jar包
      *
-     * @param file 文件
+     * @param jarFileUploadRequest 文件
      */
-    unloadPluginResult updatePluginJar(MultipartFile file, Path path, LibDetails libDetails) throws Exception;
+    UnloadPluginResult updatePluginJar(JarFileUploadRequest jarFileUploadRequest) throws Exception;
 
-    boolean installPluginJar(MultipartFile file, Path path, String version) throws IOException;
+    boolean installPluginJar(JarFileUploadRequest jarFileUploadRequest) throws IOException;
 
     Path resolve(String dir) throws IOException;
 
-    void loadPluginJar(Job job, Path path) throws Exception;
+    void loadPluginJar(Job job, Path path,ClassLoader loader) throws Exception;
 
     boolean unloadPluginJar(Job job, Path path) throws Exception;
 

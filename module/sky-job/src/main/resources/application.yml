@@ -43,3 +43,7 @@ jwt:
 server:
   servlet:
     context-path: "/api"
+maven:
+  api:
+    basedir: "D:/App/maven/repository"
+#    basedir: "/app/maven/repository"

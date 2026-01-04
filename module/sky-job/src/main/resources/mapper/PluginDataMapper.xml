@@ -15,13 +15,13 @@
         <result property="remark"         column="remark"          />
     </resultMap>
 
-    <sql id="selectJobVo">
+    <sql id="selectPluginDataVo">
         select id,job_id,plugin_data_name,plugin_key,json,create_time,update_time,remark
         from plugin_data
     </sql>
 
     <select id="selectPluginDataList" parameterType="com.sky.job.domain.PluginData" resultMap="BaseResultMap">
-        <include refid="selectJobVo"/>
+        <include refid="selectPluginDataVo"/>
         <where>
             <if test="jobId != null and jobId != '' ">
                 and job_id =#{jobId}
@@ -33,12 +33,12 @@
         order by create_time
     </select>
     <select id="selectPluginDataById" parameterType="Long" resultMap="BaseResultMap">
-        <include refid="selectJobVo"/>
+        <include refid="selectPluginDataVo"/>
         where id = #{id}
     </select>
 
     <select id="selectPluginDataByPlugin" parameterType="com.sky.job.domain.PluginData" resultMap="BaseResultMap">
-        <include refid="selectJobVo"/>
+        <include refid="selectPluginDataVo"/>
         where job_id = #{jobId} and plugin_data_name=#{pluginDataName} and plugin_key=#{pluginKey}
     </select>
 

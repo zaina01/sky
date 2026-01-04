@@ -1,20 +1,20 @@
 package com.sky.job;
 
-import com.open.request.annotation.Request;
-import com.open.request.json.Json;
+
 import com.sky.job.domain.Notify;
-import com.sky.job.notify.service.MessageNotify;
 import com.sky.job.notify.domain.PushPlusData;
 import com.sky.job.notify.enums.NotifyEnum;
+import com.sky.job.notify.service.MessageNotify;
 import com.sky.job.notify.service.MessageNotifyRegister;
 import com.sky.job.service.NotifyService;
+import io.github.zaina01.request.annotation.Request;
+import io.github.zaina01.request.json.Json;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.util.concurrent.ConcurrentHashMap;
 
 @SpringBootTest
 public class NotifyTests {
