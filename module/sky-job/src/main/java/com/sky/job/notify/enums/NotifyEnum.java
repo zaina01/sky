@@ -20,13 +20,6 @@ public enum NotifyEnum {
         Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
         this.dataType = (Class<?>) actualTypeArguments[0];
     }
-//    NotifyEnum(String notifyName, Class<MessageNotify> messageNotifyClass){
-//        this.notifyName = notifyName;
-//        this.messageNotifyClass = messageNotifyClass;
-//    }
-//    public String getNotifyName(){
-//        return notifyName;
-//    }
 
     public Class<? extends MessageNotify<?>> getMessageNotifyClass() {
         return messageNotifyClass;

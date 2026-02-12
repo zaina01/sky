@@ -51,4 +51,7 @@ public interface PluginLoaderMapper {
     int findChildrenCount(Long parentId);
 
     int selectPluginLoaderCount();
+
+    PluginLoader findRootLoader();
+
 }

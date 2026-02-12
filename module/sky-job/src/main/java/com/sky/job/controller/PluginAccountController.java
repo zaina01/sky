@@ -3,7 +3,6 @@ package com.sky.job.controller;
 import com.sky.job.domain.Job;
 import com.sky.job.domain.R;
 import com.sky.job.exception.ServiceException;
-import com.sky.job.manager.PluginManager;
 import com.sky.job.service.JobService;
 import com.sky.job.service.PluginAccountService;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 public class PluginAccountController {
     private final PluginAccountService pluginAccountService;
     private final JobService jobService;
-    public PluginAccountController(PluginAccountService pluginAccountService, JobService jobService, PluginManager pluginManager) {
+    public PluginAccountController(PluginAccountService pluginAccountService, JobService jobService) {
         this.pluginAccountService = pluginAccountService;
         this.jobService = jobService;
     }

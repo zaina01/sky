@@ -17,7 +17,7 @@ public class PluginDepend {
     private String version;
 
     /**
-     * 状态 0执行中 1成功 2失败
+     * 状态 0执行中 1成功 2失败 3锁定
      */
     private String status;
 

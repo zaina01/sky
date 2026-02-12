@@ -43,7 +43,30 @@
         sysdate()
         )
     </insert>
-
+    <insert id="initializeInsertPluginDependDetail" parameterType="list">
+        INSERT INTO plugin_depend_detail(
+        group_id,
+        artifact_id,
+        version,
+        extension,
+        file_path,
+        depend_id,
+        delete_flag,
+        create_time
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.groupId},
+            #{item.artifactId},
+            #{item.version},
+            #{item.extension},
+            #{item.filePath},
+            #{item.dependId},
+            #{item.deleteFlag},
+            sysdate()
+            )
+        </foreach>
+    </insert>
     <insert id="batchInsertPluginDependDetail" parameterType="java.util.List">
         INSERT INTO plugin_depend_detail(
         group_id,

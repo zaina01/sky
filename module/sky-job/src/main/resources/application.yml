@@ -16,7 +16,7 @@ spring:
       max-request-size: 20MB
 mybatis-plus:
   configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
   mapper-locations: classpath*:/mapper/**/*.xml
   type-aliases-package: com.sky.job.domain
   checkConfigLocation: true
@@ -35,11 +35,11 @@ pagehelper:
 #    com.baomidou.mybatisplus: DEBUG
 #    org.mybatis: DEBUG
 upload:
-  dir: "D:/Files/plugins"
-#  dir: "/app/plugins"
+  dir: "D:/Files"
+#  dir: "/app"
 jwt:
   secret: "cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=VGhpc0lzTXlDdXN0b21TZWNyZXRLZXkwMTIzNDU2Nzg="
-  expiration: 86400  # 24小时
+  expiration: 259000  # 约72小时
 server:
   servlet:
     context-path: "/api"
@@ -47,3 +47,6 @@ maven:
   api:
     basedir: "D:/App/maven/repository"
 #    basedir: "/app/maven/repository"
+logging:
+  level:
+    com.sky.job.mapper: trace

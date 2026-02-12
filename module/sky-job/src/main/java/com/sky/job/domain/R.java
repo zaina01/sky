@@ -35,7 +35,7 @@ public class R<T> {
     public static R<?> ok() {
         return R.ok("操作成功");
     }
-    public static R<?> ok(String msg) {
+    public static <T> R<T> ok(String msg) {
         return R.ok(msg,null);
     }
     public static <T> R<T> ok(T data) {
@@ -47,7 +47,7 @@ public class R<T> {
     public static R<?> error() {
         return R.error("操作失败");
     }
-    public static R<?> error(String msg) {
+    public static <T> R<T> error(String msg) {
         return R.error( msg, null);
     }
     public static R<?> error(int code, String msg) {
@@ -55,5 +55,14 @@ public class R<T> {
     }
     public static <T> R<T> error(String msg,T data) {
         return new R<>(500, msg, data);
+    }
+
+    @Override
+    public String toString() {
+        return "R{" +
+                "code=" + code +
+                ", msg='" + msg + '\'' +
+                ", data=" + data +
+                '}';
     }
 }

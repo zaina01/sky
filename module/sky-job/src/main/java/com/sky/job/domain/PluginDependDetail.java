@@ -14,7 +14,7 @@ public class PluginDependDetail {
     private Long dependId;
 
     /**
-     * 0正常 1删除
+     * 0正常 1删除 3锁定
      */
     private String deleteFlag;
 

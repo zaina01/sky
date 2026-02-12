@@ -1,6 +1,7 @@
 package com.sky.job.service.impl;
 
 import com.sky.job.domain.PluginDependDetail;
+import com.sky.job.exception.ServiceException;
 import com.sky.job.mapper.PluginDependDetailMapper;
 import com.sky.job.service.PluginDependDetailService;
 import org.springframework.stereotype.Service;
@@ -41,6 +42,7 @@ public class PluginDependDetailServiceImpl implements PluginDependDetailService 
         PluginDependDetail pluginDependDetail = pluginDependDetailMapper.selectPluginDependDetailById(id);
         if (pluginDependDetail == null) return 0;
         if ("1".equals(pluginDependDetail.getDeleteFlag())) return 0;
+        if ("3".equals(pluginDependDetail.getDeleteFlag())) throw new ServiceException("已锁定不允许删除");
         pluginDependDetail.setDeleteFlag("1");
         return pluginDependDetailMapper.updatePluginDependDetailById(pluginDependDetail);
     }
@@ -73,5 +75,10 @@ public class PluginDependDetailServiceImpl implements PluginDependDetailService 
     @Override
     public int clearDeleteFlagPluginDependDetail() {
         return pluginDependDetailMapper.clearDeleteFlagPluginDependDetail();
+    }
+
+    @Override
+    public int initializeInsertPluginDependDetail(List<PluginDependDetail> pluginDependDetails) {
+        return pluginDependDetailMapper.initializeInsertPluginDependDetail(pluginDependDetails);
     }
 }

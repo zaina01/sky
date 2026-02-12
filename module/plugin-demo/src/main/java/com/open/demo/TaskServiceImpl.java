@@ -18,8 +18,16 @@ public class TaskServiceImpl implements TaskService<Cat> {
     public void run() {
         LogMessage logMessage = Scope.CURRENT_LOG_MESSAGE.get();
         logMessage.print("demo");
+        for (int i = 0; i < 60; i++) {
+            logMessage.carryTimePrintln("demo");
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
         logMessage.carryTimePrintln("demo");
-        logMessage.pushMessage("demo");
+//        logMessage.pushMessage("demo");
     }
 
     @Override

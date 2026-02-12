@@ -35,4 +35,6 @@ public interface PluginDependDetailService {
     int deletePluginDependDetailByIds(List<Long> ids);
 
     int clearDeleteFlagPluginDependDetail();
+
+    int initializeInsertPluginDependDetail(List<PluginDependDetail> pluginDependDetails);
 }

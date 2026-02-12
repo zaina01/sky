@@ -48,6 +48,9 @@ public class Job {
 
     private String filePath;
 
+    /**
+     * 执行状态 0未执行 1正在执行
+     */
     private String executedStatus;
 
     private Long pluginLoaderId;

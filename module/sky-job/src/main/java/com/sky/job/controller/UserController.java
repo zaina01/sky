@@ -1,58 +1,50 @@
 package com.sky.job.controller;
 
 
-import com.sky.job.domain.R;
-import com.sky.job.domain.User;
+import com.sky.job.domain.*;
 import com.sky.job.service.UserService;
-import com.sky.job.utils.JwtTokenUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/user")
 public class UserController {
-    @Autowired
-    private AuthenticationManager authenticationManager;
+    private final UserService userService;
 
-    @Autowired
-    private JwtTokenUtil jwtTokenUtil;
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
 
-    @Autowired
-    private UserDetailsService userDetailsService;
-
-    @Autowired
-    private UserService  userService;
     @PostMapping("/login")
-    public R<?> login(@RequestBody User user){
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(user.getUsername(), user.getPassword())
-        );
-
-        // 加载用户详情
-        final UserDetails userDetails = userDetailsService.loadUserByUsername(user.getUsername());
-
-        // 生成token
-        final String token = jwtTokenUtil.generateToken(userDetails);
-
-        return R.ok("登录成功","Bearer "+token);
+    public R<LoginResponseDTO> login(@RequestBody @Valid LoginDTO loginDTO) {
+        LoginResponseDTO responseDTO = userService.login(loginDTO);
+        return R.ok(responseDTO);
     }
 
     @PostMapping("/register")
-    public R<?> register(@RequestBody User user){
-        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        int i = userService.insertUser(user);
-        if(i>0){
-            return R.ok();
+    public R<UserDTO> register(@RequestBody @Valid RegisterDTO registerDTO) {
+        UserDTO user = userService.register(registerDTO);
+        return R.ok(user);
+    }
+
+    /**
+     * 修改密码
+     */
+    @PostMapping("/change-password")
+    public R<UserDTO> changePassword(@RequestBody Map<String, String> passwordData) {
+        String oldPassword = passwordData.get("oldPassword");
+        String newPassword = passwordData.get("newPassword");
+
+        if (oldPassword == null || newPassword == null) {
+            return R.error("参数不完整");
         }
-        return R.error();
+
+        userService.changePassword(oldPassword, newPassword);
+        return R.ok("密码修改成功");
     }
 }

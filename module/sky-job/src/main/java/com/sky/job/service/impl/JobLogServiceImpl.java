@@ -11,8 +11,10 @@ import java.util.List;
 @Service
 public class JobLogServiceImpl extends ServiceImpl<JobLogMapper, JobLog> implements JobLogService {
     private final JobLogMapper JobLogMapper;
-    JobLogServiceImpl(JobLogMapper JobLogMapper) {
+    private final JobLogChangeService jobLogChangeService;
+    public JobLogServiceImpl(JobLogMapper JobLogMapper, JobLogChangeService jobLogChangeService) {
         this.JobLogMapper = JobLogMapper;
+        this.jobLogChangeService = jobLogChangeService;
     }
     @Override
     public List<JobLog> selectJobLogList() {
@@ -26,12 +28,21 @@ public class JobLogServiceImpl extends ServiceImpl<JobLogMapper, JobLog> impleme
 
     @Override
     public int insertJobLog(JobLog JobLog) {
-        return JobLogMapper.insertJobLog(JobLog);
+        int inserted = JobLogMapper.insertJobLog(JobLog);
+        if (inserted > 0) {
+            jobLogChangeService.addStatusChange(JobLog);
+        }
+        return inserted;
     }
 
     @Override
     public int updateJobLog(JobLog JobLog) {
-        return JobLogMapper.updateJobLog(JobLog);
+        int i = JobLogMapper.updateJobLog(JobLog);
+        if (i > 0) {
+            System.out.println("执行发送");
+            jobLogChangeService.statusChange(JobLog);
+        }
+        return i;
     }
 
     @Override
@@ -42,5 +53,10 @@ public class JobLogServiceImpl extends ServiceImpl<JobLogMapper, JobLog> impleme
     @Override
     public List<JobLog> selectJobLogByJobId(Long jobId) {
         return JobLogMapper.selectJobLogByJobId(jobId);
+    }
+
+    @Override
+    public int resetStatus() {
+        return JobLogMapper.resetStatus();
     }
 }

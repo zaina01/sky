@@ -6,6 +6,11 @@ public class PluginDependCompare {
     private final String groupId;
     private final String artifactId;
     private final String version;
+    public PluginDependCompare(String groupId, String artifactId, String version) {
+        this.groupId = groupId;
+        this.artifactId = artifactId;
+        this.version = version;
+    }
     public PluginDependCompare(PluginDependDetail pluginDependDetail) {
         this.groupId = pluginDependDetail.getGroupId();
         this.artifactId = pluginDependDetail.getArtifactId();

@@ -9,6 +9,7 @@ public interface PluginDependDetailMapper {
     int insertPluginDependDetail(PluginDependDetail pluginDependDetail);
 
     int batchInsertPluginDependDetail(List<PluginDependDetail> pluginDependDetails);
+    int initializeInsertPluginDependDetail(List<PluginDependDetail> pluginDependDetails);
 
     int deletePluginDependDetailById(Long id);
     int deletePluginDependDetailByIds(List<Long> ids);

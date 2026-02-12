@@ -1,6 +1,5 @@
 package com.sky.job.utils;
 
-import com.sky.base.service.LogMessage;
 import com.sky.base.service.TaskService;
 import com.sky.job.domain.Job;
 import com.sky.job.manager.PluginManager;

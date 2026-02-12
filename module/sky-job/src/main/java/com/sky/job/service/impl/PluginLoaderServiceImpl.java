@@ -144,6 +144,16 @@ public class PluginLoaderServiceImpl implements PluginLoaderService {
         return pluginLoaderMapper.findChildrenCount(parentId);
     }
 
+    @Override
+    public PluginLoader findRootLoader() {
+        return pluginLoaderMapper.findRootLoader();
+    }
+
+    @Override
+    public int initializePluginRootLoader(PluginLoader pluginRootLoader) {
+        return pluginLoaderMapper.insertPluginLoader(pluginRootLoader);
+    }
+
     private List<PluginLoader> buildTree(List<PluginLoader> flatList) {
         if (CollectionUtils.isEmpty(flatList)) {
             return new ArrayList<>();

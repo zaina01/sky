@@ -3,10 +3,12 @@ package com.sky.job.controller;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.sky.job.domain.JarFileUploadRequest;
 import com.sky.job.domain.JobLog;
 import com.sky.job.domain.PluginDepend;
 import com.sky.job.domain.R;
 import com.sky.job.service.PluginDependService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -41,7 +43,12 @@ public class PluginDependController {
     }
 
     @PostMapping
-    public R<?> installPluginDepend(@RequestBody PluginDepend pluginDepend) {
-        return pluginDependService.installPluginDepend(pluginDepend);
+    public R<?> addPluginDepend(@RequestBody PluginDepend pluginDepend) {
+        return pluginDependService.addPluginDepend(pluginDepend);
+    }
+
+    @PostMapping("/lib")
+    public R<?> addPluginLib(@Valid JarFileUploadRequest jarFileUploadRequest) {
+        return pluginDependService.addPluginLib(jarFileUploadRequest);
     }
 }

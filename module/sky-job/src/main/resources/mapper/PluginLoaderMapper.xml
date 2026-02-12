@@ -310,4 +310,17 @@
     <select id="selectPluginLoaderCount" resultType="int">
         select count(*) from plugin_loader
     </select>
+
+    <select id="findRootLoader" resultMap="baseResultMap">
+        SELECT
+            id,
+            name,
+            parent_id,
+            create_time,
+            update_time,
+            description,
+            remote_repository_address
+        FROM plugin_loader
+        where parent_id = 0
+    </select>
 </mapper>

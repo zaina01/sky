@@ -66,8 +66,8 @@ public class PluginManager implements ApplicationContextAware {
         defaultPluginContext.registerService(PluginMethodRegistry.class, pluginMethodRegistry);
 //        File jarFile = new File(jarPath);
 
-        ClassLoader pluginClassLoader = new PluginClassloader(jarUrl, loader);
-        Class<?> PluginClass = null;
+        URLClassLoader pluginClassLoader = new PluginClassloader(jarUrl, loader);
+        Class<?> PluginClass;
         try {
             PluginClass = pluginClassLoader.loadClass(pluginMain);
             TaskService<?> taskService = (TaskService<?>) PluginClass.getDeclaredConstructor().newInstance();
@@ -82,7 +82,7 @@ public class PluginManager implements ApplicationContextAware {
             plugins.put(pluginMain, new PluginContainer(taskService, pluginClassLoader,defaultPluginContext,dataType));
         } catch (Exception e) {
             try {
-                ((URLClassLoader) pluginClassLoader).close();
+                pluginClassLoader.close();
             } catch (IOException ex) {
                 throw new RuntimeException(ex);
             }

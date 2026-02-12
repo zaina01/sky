@@ -13,4 +13,6 @@ public interface JobLogService extends IService<JobLog> {
     int deleteJobLogById(Long id);
 
     List<JobLog> selectJobLogByJobId(Long jobId);
+
+    int resetStatus();
 }

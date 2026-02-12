@@ -98,6 +98,11 @@
         </set>
         where job_id = #{jobId}
     </update>
+
+    <update id="updateExecutedStatus" parameterType="com.sky.job.domain.Job">
+        update job SET executed_status=#{executedStatus} where job_id = #{jobId}
+    </update>
+
     <delete id="deleteJobById" parameterType="long">
         delete from job where job_id = #{jobId}
     </delete>
@@ -111,4 +116,8 @@
     <select id="selectCountJobByLoaderId" parameterType="long" resultType="int">
         select count(*) from job where plugin_loader_id=#{pluginLoaderId}
     </select>
+
+    <update id="resetExecutedStatus">
+        update job set executed_status = '0' where executed_status = '1'
+    </update>
 </mapper>

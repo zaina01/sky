@@ -49,7 +49,7 @@ public interface JobService extends IService<Job> {
      * @param id 任务id
      * @return 操作是否成功
      */
-    R deleteJobById(Long id) throws Exception;
+    R<?> deleteJobById(Long id) throws Exception;
 
     int selectCountJobByLoaderId(Long pluginLoaderId);
 
@@ -94,4 +94,6 @@ public interface JobService extends IService<Job> {
      * @throws SchedulerException
      */
     boolean run(Job job) throws SchedulerException;
+
+    int resetExecutedStatus();
 }

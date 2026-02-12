@@ -26,10 +26,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.*;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -46,7 +43,6 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
     private String UPLOAD_DIR;
     private final PluginLoaderManager pluginLoaderManager;
     private final static Logger log = LoggerFactory.getLogger(JobServiceImpl.class);
-
     JobServiceImpl(JobMapper jobMapper, Scheduler scheduler, PluginManager pluginManager, PluginLoaderManager pluginLoaderManager) {
         this.jobMapper = jobMapper;
         this.scheduler = scheduler;
@@ -87,7 +83,7 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
 
     @Transactional
     @Override
-    public R deleteJobById(Long id) {
+    public R<?> deleteJobById(Long id) {
         Job job = jobMapper.selectJobById(id);
         String filePath = job.getFilePath();
         int i = jobMapper.deleteJobById(id);
@@ -167,7 +163,7 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
         if (originalFilename == null || !originalFilename.endsWith(".jar")) {
             throw new ServiceException("需要上传jar包");
         }
-        return PluginLibLoader.getLibNameAndVersion(originalFilename);
+        return PluginLibLoader.getLibDetails(originalFilename);
     }
     @Transactional
     @Override
@@ -225,8 +221,20 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
         if (loader == null) throw new ServiceException("未获取到类加载器");
         Path jarFile = path.resolve(version,file.getOriginalFilename());
         this.saveFile(file, jarFile);
-        PluginInfo pluginInfo = this.getPluginInfo(jarFile);
-
+        PluginInfo pluginInfo;
+        try {
+            pluginInfo = this.getPluginInfo(jarFile);
+        }catch (NoSuchFileException e){
+            try {
+                Files.deleteIfExists(jarFile);
+                Files.deleteIfExists(jarFile.getParent());
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+            throw new ServiceException("未找到plugin-info.json文件");
+        }catch (IOException e){
+            throw new ServiceException(e.getMessage());
+        }
         this.buildInstallJob(job, pluginInfo, jarFile.toString(), version, pluginLoaderId);
         boolean valid = CronUtils.isValid(job.getCronExpression());
         if (!valid) throw new ServiceException("cron表达式校验失败");
@@ -271,8 +279,8 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
     }
 
     private PluginInfo getPluginInfo(Path path) throws IOException {
-        String s = JarFileSystemReader.readJsonFromJar(path, PLUGIN_INFO_PATH);
-        return Json.parseObject(s, PluginInfo.class);
+            String s = JarFileSystemReader.readJsonFromJar(path, PLUGIN_INFO_PATH);
+            return Json.parseObject(s, PluginInfo.class);
     }
 
     private void saveFile(MultipartFile file, Path path) throws IOException {
@@ -315,10 +323,15 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, Job> implements JobSe
         return result;
     }
 
+    @Override
+    public int resetExecutedStatus() {
+        return jobMapper.resetExecutedStatus();
+    }
+
 
     @Override
     public Path resolve(String dir) throws IOException {
-        Path path = Paths.get(UPLOAD_DIR);
+        Path path = Paths.get(UPLOAD_DIR+"/plugins");
         if (!Files.exists(path)) {
             Files.createDirectories(path);
         }

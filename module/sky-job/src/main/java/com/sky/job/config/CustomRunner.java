@@ -5,6 +5,7 @@ import com.sky.job.domain.PluginDepend;
 import com.sky.job.domain.PluginLoader;
 import com.sky.job.manager.PluginLoaderManager;
 import com.sky.job.plugin.PluginClassloader;
+import com.sky.job.service.JobLogService;
 import com.sky.job.service.JobService;
 import com.sky.job.service.PluginDependService;
 import com.sky.job.service.PluginLoaderService;
@@ -29,14 +30,16 @@ public class CustomRunner implements ApplicationRunner {
     private final PluginLoaderService pluginLoaderService;
     private final PluginDependService pluginDependService;
     private final PluginLoaderManager pluginLoaderManager;
+    private final JobLogService jobLogService;
 
     CustomRunner(Scheduler scheduler, JobService jobService, PluginLoaderService pluginLoaderService,
-                 PluginDependService pluginDependService, PluginLoaderManager pluginLoaderManager) {
+                 PluginDependService pluginDependService, PluginLoaderManager pluginLoaderManager, JobLogService jobLogService) {
         this.scheduler = scheduler;
         this.jobService = jobService;
         this.pluginLoaderService = pluginLoaderService;
         this.pluginDependService = pluginDependService;
         this.pluginLoaderManager = pluginLoaderManager;
+        this.jobLogService = jobLogService;
     }
 
     @Override
@@ -44,7 +47,15 @@ public class CustomRunner implements ApplicationRunner {
         this.clearDeleteFlagPluginDepend();
         this.initializePluginLoader();
         this.initializePluginDepend();
+        this.resetJobExecutedStatusAndLogStatus();
         this.initializeJob();
+    }
+
+    public void resetJobExecutedStatusAndLogStatus() {
+        logger.info("开始重置任务和日志异常状态");
+        int executedStatus = jobService.resetExecutedStatus();
+        int resetStatus = jobLogService.resetStatus();
+        logger.info("重置任务和日志异常状态完成 处理了JobExecutedStatus{}个,LogStatus{}个", executedStatus, resetStatus);
     }
 
     public void initializeJob() {
@@ -55,7 +66,7 @@ public class CustomRunner implements ApplicationRunner {
             for (Job job : jobs) {
                 Long pluginLoaderId = job.getPluginLoaderId();
                 ClassLoader loader = pluginLoaderManager.getLoader(pluginLoaderId);
-                jobService.loadPluginJar(job, Paths.get(job.getFilePath()),loader);
+                jobService.loadPluginJar(job, Paths.get(job.getFilePath()), loader);
                 QuartzUtils.createQuartzJob(scheduler, job);
                 logger.info("初始化创建任务:{}", job.getJobName());
             }
@@ -66,25 +77,30 @@ public class CustomRunner implements ApplicationRunner {
 
     public void initializePluginLoader() {
         logger.info("开始初始化类加载器");
-        int childrenCount = pluginLoaderService.findChildrenCount(0L);
-        if (childrenCount == 0) {
-            PluginLoader pluginLoader = new PluginLoader();
-            pluginLoader.setName("根类加载器");
-            pluginLoader.setParentId(0L);
-            pluginLoaderService.insertPluginLoader(pluginLoader);
+        PluginLoader pluginRootLoader = pluginLoaderService.findRootLoader();
+        if (pluginRootLoader == null) {
+            pluginRootLoader = new PluginLoader();
+            pluginRootLoader.setName("根类加载器");
+            pluginRootLoader.setParentId(0L);
+            pluginLoaderService.initializePluginRootLoader(pluginRootLoader);
         }
+        this.initializeInsetApplicationLib(pluginRootLoader);
         PluginLoader tree = pluginLoaderService.getTree();
         ClassLoader classLoader = ApplicationRunner.class.getClassLoader();
         pluginLoaderManager.buildPluginLoader(tree, new PluginClassloader(classLoader));
         logger.info("类加载器加载完毕");
     }
+    public void initializeInsetApplicationLib(PluginLoader pluginLoader) {
+        pluginDependService.initializeInsetApplicationLib(pluginLoader);
+    }
 
-    public void clearDeleteFlagPluginDepend(){
+    public void clearDeleteFlagPluginDepend() {
         logger.info("开始清理要删除的依赖");
         pluginDependService.clearDeleteFlagPluginDepend();
         logger.info("要删除的依赖清理完毕");
 
     }
+
     public void initializePluginDepend() {
         logger.info("开始加载依赖");
         try {

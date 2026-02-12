@@ -5,6 +5,8 @@ import com.sky.job.domain.Job;
 import com.sky.job.domain.JobLog;
 import com.sky.job.mapper.JobMapper;
 import com.sky.job.service.JobLogService;
+import com.sky.job.service.impl.JobChangeService;
+import com.sky.job.service.impl.JobLogChangeService;
 import com.sky.job.service.impl.LogMessageImpl;
 import com.sky.job.utils.ExceptionUtil;
 import org.quartz.JobExecutionContext;
@@ -20,9 +22,14 @@ public class BaseJobListener implements JobListener {
     private static final Logger log = LoggerFactory.getLogger(BaseJobListener.class);
     private final JobLogService  jobLogService;
     private final JobMapper jobMapper;
-    BaseJobListener(JobLogService jobLogService, JobMapper jobMapper) {
+    private final JobChangeService jobChangeService;
+    private final JobLogChangeService jobLogChangeService;
+    BaseJobListener(JobLogService jobLogService, JobMapper jobMapper, JobChangeService jobChangeService,
+                    JobLogChangeService  jobLogChangeService) {
         this.jobLogService = jobLogService;
         this.jobMapper = jobMapper;
+        this.jobChangeService = jobChangeService;
+        this.jobLogChangeService = jobLogChangeService;
     }
 
     @Override
@@ -34,16 +41,15 @@ public class BaseJobListener implements JobListener {
     public void jobToBeExecuted(JobExecutionContext context) {
         Object o = context.getMergedJobDataMap().get("jobData");
         Job job = (Job) o;
-        Job updateJob = new Job();
-        updateJob.setJobId(job.getJobId());
-        updateJob.setExecutedStatus("1");
-        jobMapper.updateJob(updateJob);
+        job.setExecutedStatus("1");
+        jobMapper.updateExecutedStatus(job);
+        jobChangeService.statusChange(job);
         JobLog jobLog = new JobLog();
         jobLog.setJobId(job.getJobId());
         jobLog.setStatus("2");
         jobLog.setJobName(job.getJobName());
         jobLog.setStartTime(LocalDateTime.now());
-        LogMessage logMessage = new LogMessageImpl(jobLogService,jobLog);
+        LogMessage logMessage = new LogMessageImpl(jobLogService,jobLog,jobLogChangeService);
         context.getMergedJobDataMap().put("logMessage",logMessage);
     }
 
@@ -60,10 +66,9 @@ public class BaseJobListener implements JobListener {
     public void jobWasExecuted(JobExecutionContext context, JobExecutionException jobException) {
         Job job = (Job) context.getMergedJobDataMap().get("jobData");
         LogMessage logMessage = (LogMessage) context.getMergedJobDataMap().get("logMessage");
-        Job updateJob = new Job();
-        updateJob.setJobId(job.getJobId());
-        updateJob.setExecutedStatus("0");
-        jobMapper.updateJob(updateJob);
+        job.setExecutedStatus("0");
+        jobMapper.updateExecutedStatus(job);
+        jobChangeService.statusChange(job);
         if (jobException==null){
             logMessage.end();
 

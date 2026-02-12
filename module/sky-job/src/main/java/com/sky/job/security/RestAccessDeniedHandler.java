@@ -15,6 +15,7 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     }
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException accessDeniedException) {
+        response.setStatus(403);
         handlerExceptionResolver.resolveException(request, response, null, accessDeniedException);
     }
 }

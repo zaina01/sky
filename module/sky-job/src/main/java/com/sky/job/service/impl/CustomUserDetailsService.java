@@ -1,7 +1,7 @@
 package com.sky.job.service.impl;
 
 import com.sky.job.domain.User;
-import com.sky.job.service.UserService;
+import com.sky.job.mapper.UserMapper;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -10,15 +10,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
-    private final UserService userService;
+    private final UserMapper userMapper;
 
-     public CustomUserDetailsService(UserService userService) {
-        this.userService = userService;
+     public CustomUserDetailsService(UserMapper userMapper) {
+        this.userMapper = userMapper;
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userService.selectUserByName(username);
+        User user = userMapper.selectUserByName(username);
         if (user == null) {
             throw new UsernameNotFoundException("用户不存在: " + username);
         }

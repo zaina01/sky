@@ -12,7 +12,12 @@ public interface JobMapper extends BaseMapper<Job> {
     Job selectJobById(Long id);
     int insertJob(Job job);
     int updateJob(Job job);
+
+    int updateExecutedStatus(Job job);
+
     int deleteJobById(Long id);
     int selectCountJobByLoaderId(Long pluginLoaderId);
     Job selectJobByInvokeTarget(String invokeTarget);
+
+    int resetExecutedStatus();
 }

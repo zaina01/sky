@@ -40,4 +40,8 @@ public interface PluginLoaderService {
     PluginLoader selectPluginLoaderById(Long id);
 
     int findChildrenCount(Long parentId);
+
+    PluginLoader findRootLoader();
+
+    int initializePluginRootLoader(PluginLoader pluginRootLoader);
 }

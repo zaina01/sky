@@ -16,7 +16,7 @@ public class JobLog {
      */
     private String jobName;
     /**
-     * 任务执行状态 0成功 1失败 2执行中
+     * 任务执行状态 0成功 1失败 2执行中 3系统退出
      */
     private String status;
     /**

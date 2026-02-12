@@ -17,15 +17,18 @@ import java.util.concurrent.locks.ReentrantLock;
 public class LogMessageImpl implements LogMessage {
     private static final Logger log = LoggerFactory.getLogger(LogMessageImpl.class);
     private final StringBuilder sb = new StringBuilder();
+    private final StringBuilder msgStringBuilder = new StringBuilder();
     private final JobLog jobLog;
     private final JobLogService jobLogService;
     private final Lock lock = new ReentrantLock();
-    private final List<CompletableFuture<Void>> futures = new ArrayList<>();
-
-    public LogMessageImpl(JobLogService jobLogService, JobLog jobLog) {
+    private final List<CompletableFuture<Void>> sbFutures = new ArrayList<>();
+    private final List<CompletableFuture<Void>> msgFutures = new ArrayList<>();
+    private final JobLogChangeService jobLogChangeService;
+    public LogMessageImpl(JobLogService jobLogService, JobLog jobLog,JobLogChangeService  jobLogChangeService) {
         this.jobLog = jobLog;
         this.jobLog.setStartTime(LocalDateTime.now());
         this.jobLogService = jobLogService;
+        this.jobLogChangeService = jobLogChangeService;
         jobLogService.insertJobLog(jobLog);
     }
 
@@ -41,14 +44,14 @@ public class LogMessageImpl implements LogMessage {
             refresh();
         }
     }
-
     @Override
     public void refresh() {
         try {
             lock.lock();
             jobLog.setJobMessage(sb.toString());
-            jobLogService.updateJobLog(jobLog);
 
+//            jobLogService.updateJobLog(jobLog);
+            jobLogChangeService.messageChange(jobLog);
         } finally {
             lock.unlock();
         }
@@ -59,7 +62,7 @@ public class LogMessageImpl implements LogMessage {
         CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
             this.carryTimePrint(message);
         }, virtualThreadExecutor);
-        futures.add(voidCompletableFuture);
+        sbFutures.add(voidCompletableFuture);
 //        log.info("数量为{}",futures.size());
     }
 
@@ -73,13 +76,17 @@ public class LogMessageImpl implements LogMessage {
         CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
             print(message, false);
         }, virtualThreadExecutor);
-        futures.add(voidCompletableFuture);
+        sbFutures.add(voidCompletableFuture);
     }
 
 
     @Override
     public void pushMessage(String title) {
-        this.pushMessage(title, sb.toString());
+        if (!msgFutures.isEmpty()) {
+            CompletableFuture.allOf(msgFutures.toArray(new CompletableFuture[0])).join();
+            msgFutures.clear();
+        }
+        this.pushMessage(title, msgStringBuilder.toString());
     }
 
     @Override
@@ -92,10 +99,10 @@ public class LogMessageImpl implements LogMessage {
     public void end() {
 //        log.info("执行end");
         // 等待当前所有异步任务
-        if (!futures.isEmpty()) {
+        if (!sbFutures.isEmpty()) {
 //            log.info("数量为{}",futures.size());
-            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-            futures.clear();
+            CompletableFuture.allOf(sbFutures.toArray(new CompletableFuture[0])).join();
+            sbFutures.clear();
         }
         lock.lock();
         try {
@@ -116,9 +123,9 @@ public class LogMessageImpl implements LogMessage {
     @Override
     public void exceptionEnd(String message) {
         // 等待当前所有异步任务
-        if (!futures.isEmpty()) {
-            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-            futures.clear();
+        if (!sbFutures.isEmpty()) {
+            CompletableFuture.allOf(sbFutures.toArray(new CompletableFuture[0])).join();
+            sbFutures.clear();
         }
         lock.lock();
         try {
@@ -134,6 +141,48 @@ public class LogMessageImpl implements LogMessage {
             lock.unlock();
         }
     }
+
+    @Override
+    public void addMessage(String message) {
+        lock.lock();
+        try {
+            msgStringBuilder.append(message);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public void addMessageAsync(String message) {
+        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
+            addMessage(message);
+        }, virtualThreadExecutor);
+        msgFutures.add(voidCompletableFuture);
+    }
+
+    @Override
+    public void addCarryTimeMessageAsync(String message) {
+        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
+            addCarryTimeMessage(message);
+        }, virtualThreadExecutor);
+        msgFutures.add(voidCompletableFuture);
+    }
+
+    @Override
+    public String getMessage() {
+        return msgStringBuilder.toString();
+    }
+
+    @Override
+    public String encodePhone(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.length() != 11) {
+            return "";
+        }
+        String prefix = phoneNumber.substring(0, 2);
+        String suffix = phoneNumber.substring(phoneNumber.length() - 3);
+        return prefix + "******" + suffix;
+    }
+
 }
 
 

@@ -4,15 +4,18 @@
 <mapper namespace="com.sky.job.mapper.UserMapper">
     <!-- 基础ResultMap -->
     <resultMap id="BaseResultMap" type="com.sky.job.domain.User">
-        <id column="id" property="id"/>
+        <id column="user_id" property="userId"/>
         <result column="username" property="username"/>
         <result column="password" property="password"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="avatar" property="avatar"/>
         <result property="createTime"     column="create_time"     />
         <result property="updateTime"     column="update_time"     />
     </resultMap>
 
     <sql id="selectUserVo">
-        select id, username, password, create_time, update_time
+        select user_id, username, password,email,phone,avatar, create_time, update_time
         from user
     </sql>
 
@@ -28,13 +31,19 @@
             <if test="username != null and username != '' ">
                 and username like concat('%',#{username},'%')
             </if>
+            <if test="email != null and email != '' ">
+                and email like concat('%',#{email},'%')
+            </if>
+            <if test="phone != null and phone != '' ">
+                and phone like concat('%',#{phone},'%')
+            </if>
         </where>
     </select>
 
 
     <select id="selectUserById" parameterType="Long" resultMap="BaseResultMap">
         <include refid="selectUserVo"/>
-        where id = #{id}
+        where user_id = #{id}
     </select>
 
     <select id="selectUserByName" parameterType="string" resultMap="BaseResultMap">
@@ -44,12 +53,20 @@
 
     <insert id="insertUser" parameterType="com.sky.job.domain.User" useGeneratedKeys="true" keyProperty="id">
         insert into user(
+        <if test="userId != null and userId != ''">user_id,</if>
         <if test="username != null and username != ''">username,</if>
         <if test="password != null and password != ''">password,</if>
+        <if test="email != null and email != ''">email,</if>
+        <if test="phone != null and phone != ''">phone,</if>
+        <if test="avatar != null and avatar != ''">avatar,</if>
         create_time
         )values(
+        <if test="userId != null and userId != ''">#{userId},</if>
         <if test="username != null and username != ''">#{username},</if>
         <if test="password != null and password != ''">#{password},</if>
+        <if test="email != null and email != ''">#{email},</if>
+        <if test="phone != null and phone != ''">#{phone},</if>
+        <if test="avatar != null and avatar != ''">#{avatar},</if>
         sysdate()
         )
     </insert>
@@ -58,12 +75,43 @@
         update user
         <set>
             <if test="password != null and password != ''">password = #{password},</if>
+            <if test="email != null and email != ''">email = #{email},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="avatar != null and avatar != ''">avatar = #{avatar},</if>
             update_time = sysdate()
         </set>
-        where id = #{id}
+        where user_id = #{userId}
     </update>
 
     <delete id="deleteUserById" parameterType="Long">
-        delete from user where id = #{id}
+        delete from user where user_id = #{userId}
     </delete>
+
+
+
+    <select id="selectCountByUsername" resultType="int">
+        select count(*)
+        from user where username=#{username}
+    </select>
+
+
+    <select id="selectCountByEmail" resultType="int">
+        select count(*)
+        from user where email=#{email}
+    </select>
+
+    <select id="selectUserByEmail" parameterType="Long" resultMap="BaseResultMap">
+        <include refid="selectUserVo"/>
+        where email=#{email}
+    </select>
+
+    <select id="selectCountByPhone" resultType="int">
+        select count(*)
+        from user where phone=#{phone}
+    </select>
+
+    <select id="selectUserByPhone" parameterType="Long" resultMap="BaseResultMap">
+        <include refid="selectUserVo"/>
+        where phone=#{phone}
+    </select>
 </mapper>
