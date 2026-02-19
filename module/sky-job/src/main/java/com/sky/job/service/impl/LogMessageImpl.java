@@ -4,8 +4,6 @@ import com.sky.base.service.LogMessage;
 import com.sky.job.domain.JobLog;
 import com.sky.job.service.JobLogService;
 import com.sky.job.utils.MessageNotifyUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -15,9 +13,11 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class LogMessageImpl implements LogMessage {
-    private static final Logger log = LoggerFactory.getLogger(LogMessageImpl.class);
     private final StringBuilder sb = new StringBuilder();
     private final StringBuilder msgStringBuilder = new StringBuilder();
+
+    private final StringBuilder logBuffer=new StringBuilder();
+
     private final JobLog jobLog;
     private final JobLogService jobLogService;
     private final Lock lock = new ReentrantLock();
@@ -37,6 +37,7 @@ public class LogMessageImpl implements LogMessage {
         lock.lock();
         try {
             sb.append(message);
+            logBuffer.append(message);
         } finally {
             lock.unlock();
         }
@@ -52,6 +53,10 @@ public class LogMessageImpl implements LogMessage {
 
 //            jobLogService.updateJobLog(jobLog);
             jobLogChangeService.messageChange(jobLog);
+            if (logBuffer.length() > 200) {
+                jobLogService.updateJobLog(jobLog);
+                logBuffer.setLength(0);
+            }
         } finally {
             lock.unlock();
         }
@@ -59,9 +64,7 @@ public class LogMessageImpl implements LogMessage {
 
     @Override
     public void carryTimePrintAsync(String message) {
-        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
-            this.carryTimePrint(message);
-        }, virtualThreadExecutor);
+        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> this.carryTimePrint(message), virtualThreadExecutor);
         sbFutures.add(voidCompletableFuture);
 //        log.info("数量为{}",futures.size());
     }
@@ -73,9 +76,7 @@ public class LogMessageImpl implements LogMessage {
 
     @Override
     public void printAsync(String message) {
-        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
-            print(message, false);
-        }, virtualThreadExecutor);
+        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> print(message, false), virtualThreadExecutor);
         sbFutures.add(voidCompletableFuture);
     }
 
@@ -154,17 +155,13 @@ public class LogMessageImpl implements LogMessage {
 
     @Override
     public void addMessageAsync(String message) {
-        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
-            addMessage(message);
-        }, virtualThreadExecutor);
+        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> addMessage(message), virtualThreadExecutor);
         msgFutures.add(voidCompletableFuture);
     }
 
     @Override
     public void addCarryTimeMessageAsync(String message) {
-        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
-            addCarryTimeMessage(message);
-        }, virtualThreadExecutor);
+        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> addCarryTimeMessage(message), virtualThreadExecutor);
         msgFutures.add(voidCompletableFuture);
     }
 

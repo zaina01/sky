@@ -299,11 +299,11 @@ public class WebSocketSubscriptionManager {
     // 私有辅助方法：添加到索引
     private void addToIndices(String subscriptionId, String sessionId, String userId, String taskId) {
         // taskId -> subscriptionId
-        taskSubscriptionsIndex.computeIfAbsent(taskId, k -> ConcurrentHashMap.newKeySet())
+        taskSubscriptionsIndex.computeIfAbsent(taskId, _ -> ConcurrentHashMap.newKeySet())
                 .add(subscriptionId);
 
         // sessionId -> subscriptionId
-        sessionSubscriptionsIndex.computeIfAbsent(sessionId, k -> ConcurrentHashMap.newKeySet())
+        sessionSubscriptionsIndex.computeIfAbsent(sessionId, _ -> ConcurrentHashMap.newKeySet())
                 .add(subscriptionId);
 
         // sessionId:taskId -> subscriptionId (根据STOMP，一个会话对同一任务只有一个订阅)

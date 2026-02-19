@@ -1,7 +1,6 @@
 package com.sky.job.service.impl;
 
 import com.sky.job.domain.Job;
-import com.sky.job.domain.R;
 import com.sky.job.domain.WsResult;
 import com.sky.job.manager.WebSocketSubscriptionManager;
 import com.sky.job.service.JobService;
